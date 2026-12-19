@@ -21,18 +21,10 @@ export default function Header() {
           aria-label="Afondu SimRacing — Inicio"
         >
           <img
-            src="/casco_no_fondo_letras.webp"
+            src="/logo-afondu.webp"
             alt="Logo de Afondu SimRacing"
-            className="h-12 sm:h-14 w-auto"
+            className="h-16 sm:h-20 w-auto"
           />
-          <span className="flex flex-col leading-none">
-            <span className="font-display italic font-extrabold text-xl sm:text-2xl uppercase tracking-wider text-white">
-              Afondu
-            </span>
-            <span className="font-display italic font-extrabold text-sm sm:text-base uppercase tracking-[0.18em] text-brand">
-              SimRacing
-            </span>
-          </span>
         </a>
 
         <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-xs font-medium uppercase tracking-[0.15em] text-neutral-300">

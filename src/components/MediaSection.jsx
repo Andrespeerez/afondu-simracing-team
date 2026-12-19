@@ -374,7 +374,7 @@ export default function MediaSection() {
                       goToRelative(-1)
                     }}
                     aria-label="Imagen anterior"
-                    className="group absolute inset-y-0 left-0 z-20 hidden sm:block w-1/4 max-w-[220px] cursor-w-resize focus:outline-none"
+                    className="group absolute inset-y-0 left-0 z-20 hidden sm:block w-1/4 max-w-[220px] cursor-pointer focus:outline-none"
                   >
                     <span
                       aria-hidden="true"
@@ -388,7 +388,7 @@ export default function MediaSection() {
                       goToRelative(1)
                     }}
                     aria-label="Imagen siguiente"
-                    className="group absolute inset-y-0 right-0 z-20 hidden sm:block w-1/4 max-w-[220px] cursor-e-resize focus:outline-none"
+                    className="group absolute inset-y-0 right-0 z-20 hidden sm:block w-1/4 max-w-[220px] cursor-pointer focus:outline-none"
                   >
                     <span
                       aria-hidden="true"
