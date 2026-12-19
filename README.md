@@ -1,16 +1,39 @@
-# React + Vite
+# Afondu SimRacing
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Web del equipo de SimRacing hecha con React, Vite y Tailwind CSS 4.
 
-Currently, two official plugins are available:
+## Desarrollo local
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+## Contenidos desde Google Sheets (CMS)
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+La web lee los contenidos de un Google Sheets publicado como CSV. Cada pestaña se configura con una variable de entorno:
 
-## Expanding the ESLint configuration
+| Variable | Pestaña | Columnas |
+| --- | --- | --- |
+| `VITE_SHEETS_PILOTOS` | Pilotos | `Slug`, `Nombre`, `Foto`, `Edad`, `Bibliografia HTML`, `Trayectoria`, `Instagram`, `X`, `YouTube`, `TikTok`, `Facebook`, `Twitch` |
+| `VITE_SHEETS_GENERAL` | General | `clave`, `valor` (`hero_subtitulo`, `hero_descripcion`, `hero_youtube_id`, `quienes_somos`, `actividad_titulo`, `actividad_actual`, `proyecto_titulo`, `proyecto_etiqueta`, `proyecto_texto`, `email_contacto`, `url_discord`, `url_instagram`, `url_x`) |
+| `VITE_SHEETS_PALMARES` | Palmarés | `codigo`, `nombre`, `anos` |
+| `VITE_SHEETS_MEDIA` | Media | `tipo` (`foto`/`video`), `titulo`, `simulador`, `imagen`, `video_url`, `ancho` (`grande`/`normal`, ya no se usa), `url_post` (enlace opcional de Instagram), `historia` (texto opcional que acompaña a la foto ampliada), `ancho_px`, `alto_px` (dimensiones reales en píxeles, para colocar la imagen sin saltos) |
+| `VITE_SHEETS_NOTICIAS` | Noticias X | `url`, `fecha`, `categoria`, `texto` |
+| `VITE_SHEETS_PATROCINADORES` | Patrocinadores | `nombre`, `url`, `logo_url` |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Pasos para publicar una pestaña en Google Sheets:
+
+1. Abre la hoja y entra en **Archivo → Compartir → Publicar en la web**.
+2. Elige la pestaña y el formato **Valores separados por comas (.csv)**.
+3. Copia la URL y pégala en la variable de entorno correspondiente.
+
+Si falta una URL, la hoja publicada falla o llega vacía, se usan los CSV por defecto de `public/sheets/` (`general.csv`, `palmares.csv`, `media.csv`, `noticias.csv`, `patrocinadores.csv`, `pilotos.csv`). Se generan desde `src/data/fallbacks.js` con `npm run csv:fallback`. La URL de pilotos trae un valor por defecto en `src/config/sheets.js`. Si tampoco se puede leer el CSV por defecto, quedan los datos de `src/data/fallbacks.js`.
+
+En Media, `url_post` es opcional: si contiene una URL de `instagram.com` (por ejemplo, la cuenta del equipo), la imagen ampliada muestra el botón "Ver publicación de Instagram" y la abre directamente en una pestaña nueva. Si está vacío o no es una URL de Instagram, el botón no aparece. `historia` es opcional: es un párrafo libre que se muestra debajo del título en la imagen ampliada; respeta los saltos de línea.
+
+Copia `.env.example` a `.env` para configurarlo en local. En Vercel, añade las mismas variables en **Project Settings → Environment Variables** y vuelve a desplegar.
+
+## Imágenes de la galería
+
+`npm run gallery:optimize` reduce las imágenes de `public/gallery/` a un máximo de 1600 px de ancho en WebP (sobrescribe los originales). `npm run csv:fallback` regenera los CSV por defecto de `public/sheets/` a partir de `src/data/fallbacks.js`.

@@ -1,82 +1,138 @@
-import PalmaresGallery from './PalmaresGallery'
+import { useEffect, useRef, useState } from 'react'
+import { useContent } from '../context/content-store'
+import SectionHeading from './SectionHeading'
+import LoadingWheel from './LoadingWheel'
+import CircuitLines from './CircuitLines'
 
 export default function EquipoSection() {
-    return (
-        <section id="equipo"
-        className='2xl:p-10 py-30 px-10 flex flex-col items-center'
-        aria-label='nuestro equipo'
-        >
-          <h2
-          className='text-3xl sm:text-5xl border-b-2 border-red-500 pb-3 tracking-widest'
-          >
-            NUESTRO EQUIPO
-          </h2>
-          <section className='grid grid-cols-1 lg:grid-cols-2 py-20 gap-30 2xl:w-4/6 lg:w-5/6 w-full'>
+  const { general, loading } = useContent()
+  const contentRef = useRef(null)
+  const [revealed, setRevealed] = useState(false)
 
-            <section
-            className='text-2xl span-1 flex flex-col gap-15'
-            aria-label='Quiénes somos'
-            >
-              <header
-              className='flex justify-center gap-10 text-3xl font-semibold items-center'
-              >
-                <h3
-                className='pb-2 border-b border-red-500 tracking-wider'
-                >QUIÉNES SOMOS</h3>
-              </header>
+  // Los textos aparecen al entrar la sección en pantalla, escalonados.
+  useEffect(() => {
+    const node = contentRef.current
+    if (!node) return undefined
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setRevealed(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.15 },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
 
-              <p
-              className='leading-relaxed'
-              >Afondu Simracing lo formamos un grupo de amigos que comparte una misma forma de entender el simracing: con seriedad, respeto por el crono y una clara especialización en el Rally y las Subidas en Cuesta.</p>
-              <p
-              className='leading-relaxed'
-              >Para nosotros, la confianza que tenemos como grupo es la base para trabajar mejor en cada tramo. No entendemos la competición como algo individual, sino como un esfuerzo colectivo donde compartir información, reglajes y trazadas es lo que nos hace avanzar.</p>
-              <article
-              className='flex flex-col gap-1 items-center'
-              aria-label='Nuestra actividad'
-              >
-                <h4
-                className='text-3xl pb-2 border-b border-red-500 inline'
-                >Nuestra actividad</h4>
+  const reveal = () => `equipo-reveal ${revealed ? 'equipo-reveal-in' : ''}`
+
+  const delay = (index) => ({ animationDelay: revealed ? `${index * 90}ms` : undefined })
+
+  return (
+    <section
+      id="equipo"
+      className="relative py-16 sm:py-24 md:py-28 bg-team-gray border-b border-white/10 overflow-hidden"
+    >
+      {/* Resplandor rojo ambiental muy controlado */}
+      <div className="pointer-events-none absolute -top-24 -left-24 w-[480px] h-[480px] bg-brand/[0.09] blur-[120px] rounded-full" />
+      <div className="pointer-events-none absolute bottom-0 right-0 w-[420px] h-[320px] bg-brand-dark/[0.10] blur-[110px] rounded-full" />
+
+      {/* Trazado de circuito en rojo */}
+      <CircuitLines />
+
+      <div ref={contentRef} className="relative z-10 max-w-6xl mx-auto px-6">
+        {loading.general ? (
+          <LoadingWheel className="py-12 min-h-[260px]" label="Cargando contenido" />
+        ) : (
+          <>
+            {/* Fila superior: título a la izquierda + quiénes somos a la derecha */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start pb-12 sm:pb-14 border-b border-white/10">
+              <div className="lg:col-span-4">
+                <SectionHeading title="El Equipo" />
+                <div
+                  className={`flex items-center gap-2 mt-5 ${reveal(0)}`}
+                  style={delay(0)}
+                  aria-hidden="true"
+                >
+                  <span className="w-12 h-[2px] bg-brand" />
+                  <span className="w-2 h-[2px] bg-brand/50" />
+                  <span className="w-1 h-[2px] bg-brand/30" />
+                </div>
                 <p
-                className='leading-relaxed'
-                >Actualmente, nuestra actividad principal se centra en simuladores como Assetto Corsa, donde aprovechamos la versatilidad de la plataforma para competir en los campeonatos de montaña y rally más exigentes. Es aquí donde hemos consolidado nuestra estructura y donde dedicamos la mayor parte de nuestras horas de entrenamiento.</p>
-              </article>
-              <article
-              className='flex flex-col gap-1 items-center'
-              aria-label='Próximos Objetivos: Proyecto 2026'
-              >
-                <h4
-                className='text-3xl pb-2 border-b border-red-500 inline'
-                >Próximos objetivos: Proyecto 2026</h4>
+                  className={`text-[11px] font-semibold tracking-[0.22em] text-neutral-400 uppercase mt-5 ${reveal(1)}`}
+                  style={delay(1)}
+                >
+                  Afondu SimRacing
+                </p>
+              </div>
+              <div className="lg:col-span-8 lg:pl-8 lg:border-l border-brand/40">
+                <span
+                  className={`text-xs font-bold tracking-[0.18em] text-red-400 uppercase block mb-4 ${reveal(2)}`}
+                  style={delay(2)}
+                >
+                  Quiénes somos
+                </span>
                 <p
-                className='leading-relaxed'
-                >Mirando hacia el futuro cercano, el equipo se encuentra en una fase de expansión. Para la temporada 2026, nos hemos marcado el objetivo de dar el salto a iRacing, afrontando el reto de adaptar nuestra metodología de trabajo a la estructura competitiva de esta plataforma.</p>
-              </article>
-              
-              <p
-                className='leading-relaxed'
-              >Es un paso que afrontamos con la misma filosofía de siempre: paso a paso, con rigor y manteniendo el buen ambiente que nos define como equipo.</p>
-            </section>
+                  className={`text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl ${reveal(3)}`}
+                  style={delay(3)}
+                >
+                  {general.quienes_somos}
+                </p>
+              </div>
+            </div>
 
-            <section 
-            className='flex flex-col gap-10'
-            >
-              
-              <header
-              className='flex justify-center gap-10 text-3xl font-semibold items-center'
-              >
-                <h3
-                className='pb-2 border-b border-red-500 tracking-wider'
-                >PALMARÉS</h3>
-              </header>
-                
-              <PalmaresGallery />
-              
-            </section>
+            {/* Fila inferior: dos columnas integradas en la misma estructura */}
+            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/10 pt-10 sm:pt-14">
+              <div className="pb-10 md:pb-0 md:pr-12">
+                <div className={`flex items-center gap-3 mb-4 ${reveal(4)}`} style={delay(4)}>
+                  <span className="w-2 h-2 bg-white/80 rotate-45" aria-hidden="true" />
+                  <h3 className="text-xs font-bold tracking-[0.18em] text-neutral-200 uppercase">
+                    Actividad actual
+                  </h3>
+                </div>
+                <h4
+                  className={`font-display italic font-bold text-3xl md:text-4xl uppercase text-white mb-3 ${reveal(5)}`}
+                  style={delay(5)}
+                >
+                  {general.actividad_titulo || 'Assetto Corsa'}
+                </h4>
+                <p
+                  className={`text-sm md:text-base text-neutral-300 leading-relaxed ${reveal(6)}`}
+                  style={delay(6)}
+                >
+                  {general.actividad_actual}
+                </p>
+              </div>
 
-                      
-          </section>
-        </section>
-    );
+              <div className="pt-10 md:pt-0 md:pl-12 relative">
+                <div className={`flex items-center gap-3 mb-4 ${reveal(7)}`} style={delay(7)}>
+                  <span
+                    className="w-2 h-2 bg-brand rotate-45 shadow-[0_0_10px_rgba(220,38,38,0.9)]"
+                    aria-hidden="true"
+                  />
+                  <h3 className="text-xs font-bold tracking-[0.18em] text-red-400 uppercase">
+                    {general.proyecto_titulo || 'Proyecto'}
+                  </h3>
+                </div>
+                <h4
+                  className={`font-display italic font-bold text-3xl md:text-4xl uppercase text-white mb-3 ${reveal(8)}`}
+                  style={delay(8)}
+                >
+                  {general.proyecto_etiqueta}
+                </h4>
+                <p
+                  className={`text-sm md:text-base text-neutral-300 leading-relaxed ${reveal(9)}`}
+                  style={delay(9)}
+                >
+                  {general.proyecto_texto || general.proyecto_2026}
+                </p>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  )
 }
