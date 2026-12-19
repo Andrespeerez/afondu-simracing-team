@@ -1,7 +1,187 @@
-@import url('https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 @import 'tailwindcss';
 
 @theme {
-    --font-kanit: kanit, sans-serif;
-    --text-primary: #fb2c36;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Barlow Condensed', 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --color-carbon: #080808;
+    --color-surface: #151515;
+    --color-panel: #101010;
+    --color-panel-alt: #1a1a1a;
+    --color-brand: #dc2626;
+    --color-brand-dark: #991b1b;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        background-color: var(--color-carbon);
+    }
+
+    body {
+        background-color: var(--color-carbon);
+        color: #fff;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        background-color: var(--color-brand);
+        color: #fff;
+    }
+}
+
+/* Estilos del HTML que llega desde la pestaña de Pilotos */
+.pilot-bio {
+    color: #d4d4d4;
+    font-size: 0.875rem;
+    line-height: 1.7;
+}
+
+.pilot-bio p {
+    margin-bottom: 1rem;
+}
+
+.pilot-bio p:last-child {
+    margin-bottom: 0;
+}
+
+.pilot-bio strong {
+    color: #fff;
+    font-weight: 600;
+}
+
+.pilot-bio a {
+    color: var(--color-brand);
+    text-decoration: underline;
+}
+
+.pilot-bio h1,
+.pilot-bio h2,
+.pilot-bio h3 {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #fff;
+    font-size: 1.5rem;
+    margin: 1.5rem 0 0.75rem;
+}
+
+.pilot-bio ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+/* Cursor parpadeante del efecto máquina de escribir */
+@keyframes caret-blink {
+    0%,
+    49% {
+        opacity: 1;
+    }
+    50%,
+    100% {
+        opacity: 0;
+    }
+}
+
+.caret-blink {
+    animation: caret-blink 1s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .caret-blink {
+        animation: none;
+    }
+}
+
+/* Entrada del texto del banner: el coche entra, frena con inercia y se asienta */
+@keyframes race-in {
+    0% {
+        opacity: 0;
+        transform: translateX(-110px) skewX(-14deg);
+    }
+    60% {
+        opacity: 1;
+        transform: translateX(10px) skewX(3deg);
+    }
+    80% {
+        transform: translateX(-4px) skewX(-1deg);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) skewX(0deg);
+    }
+}
+
+.race-hold {
+    opacity: 0;
+}
+
+.race-in {
+    animation: race-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.race-in-delay {
+    animation-delay: 0.08s;
+}
+
+@keyframes skid-line {
+    0% {
+        transform: scaleX(0);
+        opacity: 0;
+    }
+    100% {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+}
+
+.skid-line {
+    transform-origin: left;
+    transform: scaleX(0);
+    animation: skid-line 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .race-in,
+    .skid-line {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .race-hold {
+        opacity: 1;
+    }
+}
+
+/* Transición del bento al ampliar una imagen o cambiar de página */
+::view-transition-group(*) {
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.25s;
+}
+
+/* Rueda giratoria de carga */
+@keyframes wheel-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.wheel-spin {
+    animation: wheel-spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wheel-spin {
+        animation-duration: 2.8s;
+    }
 }

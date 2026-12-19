@@ -1,0 +1,406 @@
+import { createElement, useEffect, useRef, useState } from 'react'
+import DOMPurify from 'dompurify'
+import { useContent } from '../context/content-store'
+import { getField, socialUrl } from '../lib/sheets'
+import SectionHeading from './SectionHeading'
+import LoadingWheel from './LoadingWheel'
+import SmartImage from './SmartImage'
+
+function InstagramIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
+    </svg>
+  )
+}
+
+function XIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932zM17.61 20.644h2.039L6.486 3.24H4.298z" />
+    </svg>
+  )
+}
+
+function YouTubeIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2 31 31 0 000 12a31 31 0 00.5 5.8 3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1A31 31 0 0024 12a31 31 0 00-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z" />
+    </svg>
+  )
+}
+
+function TikTokIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M16.6 5.82A4.28 4.28 0 0115.54 3h-3.09v12.4a2.59 2.59 0 01-2.59 2.5 2.6 2.6 0 01-2.6-2.6c0-1.42 1.37-2.5 2.77-2.5.28 0 .55.03.81.1V9.5a5.8 5.8 0 00-.81-.06A5.69 5.69 0 004.6 15.3 5.69 5.69 0 0010.29 21a5.69 5.69 0 005.68-5.7V8.9a7.35 7.35 0 004.28 1.37V7.17a4.28 4.28 0 01-3.65-1.35z" />
+    </svg>
+  )
+}
+
+function FacebookIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+    </svg>
+  )
+}
+
+function TwitchIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" />
+    </svg>
+  )
+}
+
+const PLATFORMS = [
+  ['instagram', 'Instagram', InstagramIcon],
+  ['x', 'X', XIcon],
+  ['youtube', 'YouTube', YouTubeIcon],
+  ['tiktok', 'TikTok', TikTokIcon],
+  ['facebook', 'Facebook', FacebookIcon],
+  ['twitch', 'Twitch', TwitchIcon],
+]
+
+function PilotSocialLinks({ pilot }) {
+  const links = PLATFORMS.map(([key, label, Icon]) => ({
+    key,
+    label,
+    Icon,
+    url: socialUrl(key, getField(pilot, label)),
+  })).filter((item) => item.url)
+
+  if (!links.length) return null
+
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
+        Redes
+      </span>
+      {links.map(({ key, label, url, Icon }) => (
+        <a
+          key={key}
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={label}
+          aria-label={label}
+          className="text-neutral-400 hover:text-brand transition-colors focus:outline-none focus-visible:text-brand"
+        >
+          {createElement(Icon, { className: 'w-5 h-5' })}
+        </a>
+      ))}
+    </div>
+  )
+}
+
+export default function PilotosSection() {
+  const { pilots, pilotsLoading: loading, pilotsError: error } = useContent()
+  const [selectedPilot, setSelectedPilot] = useState(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const dragRef = useRef({ startX: 0, dragging: false, moved: false })
+
+  const total = pilots.length
+  const currentIndex = total ? ((activeIndex % total) + total) % total : 0
+  const activePilot = total ? pilots[currentIndex] : null
+
+  const goTo = (index) => {
+    if (total) setActiveIndex(((index % total) + total) % total)
+  }
+
+  const go = (direction) => {
+    if (total) setActiveIndex((prev) => (((prev + direction) % total) + total) % total)
+  }
+
+  useEffect(() => {
+    if (!selectedPilot) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setSelectedPilot(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [selectedPilot])
+
+  const handleStageKeyDown = (event) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      go(-1)
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      go(1)
+    }
+  }
+
+  const handlePointerDown = (event) => {
+    dragRef.current = { startX: event.clientX, dragging: true, moved: false }
+  }
+
+  const handlePointerMove = (event) => {
+    if (!dragRef.current.dragging) return
+    if (Math.abs(event.clientX - dragRef.current.startX) > 12) {
+      dragRef.current.moved = true
+    }
+  }
+
+  const handlePointerUp = (event) => {
+    if (!dragRef.current.dragging) return
+    const delta = event.clientX - dragRef.current.startX
+    dragRef.current.dragging = false
+    if (dragRef.current.moved && Math.abs(delta) > 40) {
+      go(delta < 0 ? 1 : -1)
+    }
+  }
+
+  const handlePointerCancel = () => {
+    dragRef.current.dragging = false
+  }
+
+  const handleCardClick = (index) => {
+    if (dragRef.current.moved) {
+      dragRef.current.moved = false
+      return
+    }
+    if (index === currentIndex) {
+      setSelectedPilot(pilots[index])
+    } else {
+      goTo(index)
+    }
+  }
+
+  const safeBio = selectedPilot?.bio ? DOMPurify.sanitize(selectedPilot.bio) : ''
+
+  return (
+    <section id="pilotos" className="py-16 sm:py-24 bg-surface border-b border-white/10">
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8 sm:mb-10">
+          <SectionHeading eyebrow="Los protagonistas" title="Pilotos" />
+
+          {!loading && total > 0 && (
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-xs text-neutral-500">
+                {String(currentIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+              </span>
+              <button
+                type="button"
+                onClick={() => go(-1)}
+                aria-label="Piloto anterior"
+                className="w-10 h-10 border border-white/20 hover:border-brand hover:bg-brand transition-colors"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                onClick={() => go(1)}
+                aria-label="Piloto siguiente"
+                className="w-10 h-10 border border-white/20 hover:border-brand hover:bg-brand transition-colors"
+              >
+                →
+              </button>
+            </div>
+          )}
+        </div>
+
+        {loading ? (
+          <LoadingWheel className="py-12 min-h-[280px]" label="Cargando pilotos" />
+        ) : error ? (
+          <div className="border border-red-500/30 bg-red-500/5 p-6 text-sm text-neutral-300">
+            <p className="font-mono text-xs text-brand uppercase mb-2">
+              No se han podido cargar los pilotos
+            </p>
+            {error}
+          </div>
+        ) : total === 0 ? (
+          <p className="font-mono text-xs text-neutral-500 py-12">
+            No hay pilotos configurados en la hoja.
+          </p>
+        ) : (
+          <>
+            <div
+              role="group"
+              aria-roledescription="carrusel"
+              aria-label="Pilotos de Afondu SimRacing"
+              tabIndex={0}
+              onKeyDown={handleStageKeyDown}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerCancel}
+              onPointerLeave={handlePointerCancel}
+              className="relative h-[370px] sm:h-[380px] md:h-[450px] overflow-hidden select-none cursor-grab active:cursor-grabbing outline-none focus-visible:ring-1 focus-visible:ring-brand/60"
+              style={{ touchAction: 'pan-y' }}
+            >
+              {pilots.map((pilot, index) => {
+                let offset = index - currentIndex
+                if (offset > total / 2) offset -= total
+                if (offset < -total / 2) offset += total
+
+                const abs = Math.abs(offset)
+                const isActive = offset === 0
+                const visible = abs <= 3
+                const scale = Math.max(0.68, 1 - abs * 0.12)
+
+                return (
+                  <button
+                    type="button"
+                    key={pilot.slug}
+                    onClick={() => handleCardClick(index)}
+                    aria-label={isActive ? `Ver perfil de ${pilot.name}` : `Ver a ${pilot.name}`}
+                    aria-current={isActive ? 'true' : undefined}
+                    tabIndex={visible ? 0 : -1}
+                    style={{
+                      zIndex: 20 - abs,
+                      opacity: visible ? (abs === 3 ? 0.35 : 1) : 0,
+                      pointerEvents: visible ? 'auto' : 'none',
+                      transform: `translateX(calc(-50% + ${offset * 106}%)) translateY(${abs * 16}px) rotate(${offset * 3.5}deg) scale(${scale})`,
+                      transition:
+                        'transform 550ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms ease',
+                    }}
+                    className="absolute left-1/2 top-6 sm:top-8 w-[60vw] max-w-[250px] sm:w-[220px] sm:max-w-none md:w-[290px] text-left rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  >
+                    <div
+                      className={`relative aspect-[4/5] overflow-hidden rounded-2xl bg-neutral-900 border transition-colors duration-300 ${
+                        isActive
+                          ? 'border-brand shadow-[0_25px_70px_-25px_rgba(220,38,38,0.65)]'
+                          : 'border-white/10 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)]'
+                      }`}
+                    >
+                      {pilot.photo ? (
+                        <SmartImage
+                          src={pilot.photo}
+                          alt={pilot.name}
+                          wheelSize={44}
+                          draggable="false"
+                          className={`w-full h-full object-cover ${
+                            isActive ? '' : 'grayscale-[35%]'
+                          }`}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center font-display text-5xl text-neutral-700">
+                          {pilot.name.slice(0, 1)}
+                        </div>
+                      )}
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                    </div>
+                  </button>
+                )
+              })}
+
+              <div className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-20 bg-gradient-to-r from-surface to-transparent z-30" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-20 bg-gradient-to-l from-surface to-transparent z-30" />
+            </div>
+
+            {activePilot && (
+              <div
+                className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 text-center sm:text-left"
+                aria-live="polite"
+              >
+                <div>
+                  <h3 className="font-display italic font-bold text-3xl sm:text-4xl uppercase text-white leading-none">
+                    {activePilot.name}
+                  </h3>
+                  {(activePilot.age || activePilot.career) && (
+                    <p className="text-xs text-neutral-500 mt-2 font-mono uppercase tracking-wider">
+                      {activePilot.age ? `${activePilot.age} años` : ''}
+                      {activePilot.age && activePilot.career ? ' · ' : ''}
+                      {activePilot.career || ''}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPilot(activePilot)}
+                  className="bg-brand hover:bg-brand-dark text-white font-semibold text-xs uppercase tracking-[0.18em] px-6 py-3.5 transition-colors"
+                >
+                  Ver perfil ↗
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {selectedPilot && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/90 overflow-y-auto p-4 sm:p-8"
+          onClick={() => setSelectedPilot(null)}
+        >
+          <div
+            className="max-w-5xl mx-auto my-6 bg-panel border border-white/15"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex justify-between items-center p-5 border-b border-white/10">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-brand">
+                Ficha de piloto · {selectedPilot.slug}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedPilot(null)}
+                className="text-xs font-mono uppercase text-neutral-400 hover:text-white"
+              >
+                Cerrar ✕
+              </button>
+            </div>
+            {/* Cabecera: foto y detalles del piloto */}
+            <div className="grid md:grid-cols-[minmax(0,320px)_1fr]">
+              <div className="relative overflow-hidden aspect-[4/3] md:aspect-auto md:min-h-[360px] bg-neutral-900">
+                {selectedPilot.photo ? (
+                  <SmartImage
+                    src={selectedPilot.photo}
+                    alt={selectedPilot.name}
+                    wheelSize={64}
+                    loading="eager"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full min-h-[240px] flex items-center justify-center font-display text-6xl text-neutral-700">
+                    {selectedPilot.name.slice(0, 1)}
+                  </div>
+                )}
+              </div>
+              <div className="p-6 sm:p-8 lg:p-10 flex flex-col">
+                <p className="font-mono text-xs uppercase tracking-widest text-brand mb-3">
+                  Piloto Afondu
+                </p>
+                <h3 className="font-display italic font-extrabold text-5xl sm:text-6xl uppercase leading-[0.95] mb-4">
+                  {selectedPilot.name}
+                </h3>
+                {(selectedPilot.age || selectedPilot.career) && (
+                  <p className="font-mono text-xs text-neutral-400 uppercase tracking-wider leading-relaxed">
+                    {selectedPilot.age ? `${selectedPilot.age} AÑOS` : ''}
+                    {selectedPilot.age && selectedPilot.career ? ' · ' : ''}
+                    {selectedPilot.career || ''}
+                  </p>
+                )}
+                <div className="mt-6 md:mt-auto md:pt-8">
+                  <PilotSocialLinks pilot={selectedPilot} />
+                </div>
+              </div>
+            </div>
+            {/* Descripción: ocupa todo el ancho y la altura que necesite */}
+            <div className="border-t border-white/10 p-6 sm:p-8 lg:p-10">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500 mb-4">
+                Sobre el piloto
+              </p>
+              {selectedPilot.bio ? (
+                <div
+                  className="pilot-bio max-w-none"
+                  dangerouslySetInnerHTML={{ __html: safeBio }}
+                />
+              ) : (
+                <p className="text-sm text-neutral-500">
+                  Este piloto todavía no tiene biografía publicada.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}

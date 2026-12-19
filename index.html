@@ -1,22 +1,56 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="es" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Rally, SimRacing, Assetto Corsa, iRacing, Equipo, Circuito, simulación">
+    <title>Afondu SimRacing | Rally, Subidas de Montaña y Circuitos</title>
+    <meta name="description" content="Equipo español de SimRacing especializado en Subidas de Montaña, Rally y Circuitos en Assetto Corsa e iRacing." />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Afondu SimRacing" />
+    <meta property="og:description" content="Equipo español de SimRacing especializado en Subidas de Montaña, Rally y Circuitos." />
+    <meta property="og:image" content="https://afondusimracing.vercel.app/log_casco_relieve_negro.webp" />
 
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Afondu Simracing">
-    <meta property="og:description" content="Únete a nuestro equipo de competición virtual.">
-    <meta property="og:image" content="https://afondusimracing.vercel.app/log_casco_relieve_negro.webp">
+    <link rel="icon" type="image/x-icon" href="/casco_no_fondo_letras.webp" />
 
-    <title>Afondu | Equipo SimRacing</title>
-    <link rel="icon" type="image/x-icon" href="/casco_no_fondo_letras.webp" class="rounded-full">
+    <!-- SEO: datos estructurados -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SportsTeam",
+      "name": "Afondu SimRacing",
+      "alternateName": "Afondu",
+      "url": "https://afondusimracing.com/",
+      "sport": "SimRacing / Motorsport Virtual",
+      "description": "Equipo de competición virtual especializado en Subidas de Montaña, Rally y Circuitos en Assetto Corsa e iRacing.",
+      "foundingDate": "2022",
+      "knowsAbout": ["Subidas de Montaña", "Rally", "SimRacing", "Assetto Corsa", "iRacing", "SCERv", "CEMv"],
+      "award": [
+        "SCERv (2022, 2023, 2025)",
+        "CEMv (2024, 2025)",
+        "CEAXv (2023, 2024, 2025)",
+        "CAAMv (2025)",
+        "Liga CNSAC (2025)",
+        "CERAv (2024)"
+      ],
+      "sameAs": [
+        "https://twitter.com/afondusimracing",
+        "https://instagram.com/afondusimracing"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "email": "contacto@afondusimracing.com",
+        "contactType": "management"
+      }
+    }
+    </script>
+
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-black/90 font-kanit">
+  <body class="bg-carbon text-white antialiased selection:bg-brand selection:text-white" style="background-color:#080808;color:#fff">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

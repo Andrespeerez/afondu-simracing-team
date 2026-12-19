@@ -1,89 +1,79 @@
-import RedesSociales from "./RedesSociales";
+import { useContent } from '../context/content-store'
 
 export default function Footer() {
-    const currentYear = new Date().getFullYear();
+  const { general } = useContent()
 
-    return (
-        <footer
-        className="md:p-20 p-10 py-20 bg-black border-t border-[#222222]"
-        >
-            <div
-            className="grid md:grid-cols-3 grid-cols-1 text-center"
-            >
-                <div
-                className="pb-20"
-                >
-                    <h3
-                    className="text-red-500 text-2xl mb-10 tracking-widest"
-                    >
-                        AFUNDU SIMRACING
-                    </h3>
-                    <p
-                    className="text-xl"
-                    >
-                        &copy; {currentYear} - Afondu SimRacing. <br />Todos los derechos reservados.
-                    </p>
-                </div>
-                <div
-                className="pb-20"
-                >
-                    <h3
-                    className="text-red-500 text-2xl mb-10 tracking-widest"
-                    >
-                        NAVEGACIÓN
-                    </h3>
-                    <nav>
-                        <ul
-                        className="flex flex-col gap-4 text-xl"
-                        >
-                            <li>
-                                <a href="#" className="hover:text-red-500 tracking-widest">INICIO</a>
-                            </li>
-                            <li>
-                                <a href="#equipo" className="hover:text-red-500 tracking-widest">EQUIPO</a>
-                            </li>
-                            <li>
-                                <a href="#media" className="hover:text-red-500 tracking-widest">MEDIA</a>
-                            </li>
-                            <li>
-                                <a href="#patrocinios" className="hover:text-red-500 tracking-widest">PATROCINIOS</a>
-                            </li>
-                            <li>
-                                <a href="#contacto" className="hover:text-red-500 tracking-widest">CONTACTO</a>
-                            </li>
-                        </ul>
-                    </nav>
-                </div>
-                <div
-                className="pb-20"
-                >
-                    <h3
-                    className="text-red-500 text-2xl mb-10 tracking-widest"
-                    >
-                        REDES SOCIALES
-                    </h3>
-                    <div
-                    className="flex justify-center pb-10 border-b border-white/15"
-                    >
-                        <RedesSociales />
-                    </div>
-
-                    <p
-                    className="text-xl hover:text-red-500 pt-10"
-                    >
-                        afondusimracing@gmail.com
-                    </p>
-                    
-                </div>
-            </div>
-
-            <p
-            className="h-20 border-t border-[#222222] text-center text-white/40 pt-10"
-            >
-                Diseñada por Andrespeerez
+  return (
+    <footer id="contacto" className="bg-brand text-white">
+      <div className="max-w-6xl mx-auto px-6 py-14 sm:py-24">
+        <div className="grid md:grid-cols-12 gap-10 items-end">
+          <div className="md:col-span-8">
+            <p className="font-mono text-xs uppercase tracking-[0.25em] text-white/80 mb-4">
+              ¿Hablamos?
             </p>
-            
-            
-        </footer>
-    );
+            <h2 className="font-display italic font-extrabold text-4xl sm:text-6xl md:text-7xl uppercase tracking-tight leading-[0.95] mb-4 sm:mb-5">
+              Contacto
+            </h2>
+            <p className="text-white/90 text-sm sm:text-lg max-w-xl leading-relaxed">
+              Para consultas de patrocinio, prensa o información del equipo, escríbenos.
+            </p>
+          </div>
+
+          <div className="md:col-span-4 md:text-right">
+            <a
+              href={`mailto:${general.email_contacto}`}
+              className="inline-block bg-carbon hover:bg-black text-white font-semibold text-xs uppercase tracking-[0.18em] px-7 py-4 transition-colors"
+            >
+              Escríbenos
+            </a>
+            <a
+              href={`mailto:${general.email_contacto}`}
+              className="block mt-5 font-mono text-sm text-white hover:text-black transition-colors underline underline-offset-8 decoration-white/60"
+            >
+              {general.email_contacto}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-brand-dark">
+        <div className="max-w-6xl mx-auto px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/80">
+          <div className="flex items-center gap-3">
+            <img
+              src="/casco_no_fondo_letras.webp"
+              alt="Logo de Afondu SimRacing"
+              className="h-11 w-auto"
+            />
+            <span>© {new Date().getFullYear()} Afondu SimRacing.</span>
+          </div>
+          <div className="flex items-center gap-6 uppercase tracking-widest">
+            <a
+              href={general.url_discord}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white hover:underline underline-offset-4 transition-colors"
+            >
+              Discord
+            </a>
+            <a
+              href={general.url_instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white hover:underline underline-offset-4 transition-colors"
+            >
+              Instagram
+            </a>
+            <a
+              href={general.url_x}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white hover:underline underline-offset-4 transition-colors"
+            >
+              X
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
 }
