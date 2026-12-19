@@ -70,6 +70,57 @@ export async function fetchSheetRecords(url) {
   return parseCSV(csv)
 }
 
+const MONTHS = {
+  ene: 0,
+  jan: 0,
+  feb: 1,
+  mar: 2,
+  abr: 3,
+  apr: 3,
+  may: 4,
+  jun: 5,
+  jul: 6,
+  ago: 7,
+  aug: 7,
+  sep: 8,
+  oct: 9,
+  nov: 10,
+  dic: 11,
+  dec: 11,
+}
+
+// Convierte fechas de la hoja (ISO, DD/MM/AAAA o "14 NOV") en una clave numérica
+// para ordenar de más reciente a más antigua. Devuelve -Infinity si no se entiende.
+export function dateSortKey(rawValue) {
+  const value = String(rawValue || '').trim()
+  if (!value) return -Infinity
+  const now = new Date()
+  let year
+  let month
+  let day
+  let match = value.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/)
+  if (match) {
+    year = Number(match[1])
+    month = Number(match[2]) - 1
+    day = Number(match[3])
+  } else if ((match = value.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/))) {
+    day = Number(match[1])
+    month = Number(match[2]) - 1
+    year = Number(match[3])
+    if (year < 100) year += 2000
+  } else if ((match = value.match(/^(\d{1,2})\s*(?:de\s*)?([a-zA-Z]{3,})(?:\s+(\d{4}))?/))) {
+    month = MONTHS[match[2].slice(0, 3).toLowerCase()]
+    day = Number(match[1])
+    year = match[3] ? Number(match[3]) : now.getFullYear()
+  } else if ((match = value.match(/^([a-zA-Z]{3,})\s+(\d{1,2})(?:,?\s*(\d{4}))?/))) {
+    month = MONTHS[match[1].slice(0, 3).toLowerCase()]
+    day = Number(match[2])
+    year = match[3] ? Number(match[3]) : now.getFullYear()
+  }
+  if (month === undefined || !day || !year) return -Infinity
+  return Date.UTC(year, month, day)
+}
+
 export function socialUrl(platform, rawValue) {
   const value = String(rawValue || '').trim()
   if (!value) return ''
@@ -84,6 +135,19 @@ export function socialUrl(platform, rawValue) {
     twitch: `https://www.twitch.tv/${clean}`,
   }
   return paths[platform] || value
+}
+
+export function instagramPostUrl(rawValue) {
+  const value = String(rawValue || '').trim()
+  if (!/^https?:\/\//i.test(value)) return ''
+  try {
+    const url = new URL(value)
+    const host = url.hostname.replace(/^www\./, '').toLowerCase()
+    if (host !== 'instagram.com' && !host.endsWith('.instagram.com')) return ''
+  } catch {
+    return ''
+  }
+  return value
 }
 
 export function youtubeThumbnail(url) {

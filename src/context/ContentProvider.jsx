@@ -7,8 +7,28 @@ import {
   FALLBACK_SPONSORS,
   FALLBACK_TWEETS,
 } from '../data/fallbacks'
-import { fetchSheetRecords, getField, normalizeKey, youtubeThumbnail } from '../lib/sheets'
+import {
+  dateSortKey,
+  fetchSheetRecords,
+  getField,
+  instagramPostUrl,
+  normalizeKey,
+  socialUrl,
+  youtubeThumbnail,
+} from '../lib/sheets'
 import { ContentContext } from './content-store'
+
+// CSV por defecto (public/sheets). Se usan si la variable VITE_SHEETS_* no existe
+// o si la hoja publicada falla o llega vacía.
+const FALLBACK_CSV = {
+  general: 'sheets/general.csv',
+  palmares: 'sheets/palmares.csv',
+  media: 'sheets/media.csv',
+  noticias: 'sheets/noticias.csv',
+  patrocinadores: 'sheets/patrocinadores.csv',
+  pilotos: 'sheets/pilotos.csv',
+}
+const fallbackCsvUrl = (key) => `${import.meta.env.BASE_URL}${FALLBACK_CSV[key]}`
 
 export function ContentProvider({ children }) {
   const [general, setGeneral] = useState(FALLBACK_GENERAL)
@@ -36,9 +56,25 @@ export function ContentProvider({ children }) {
       if (cancelled) return
       setLoading((prev) => (prev[key] ? { ...prev, [key]: false } : prev))
     }
+    // Lee la hoja publicada; si no hay URL, falla o viene vacía, usa el CSV por defecto.
+    const loadSheet = (key) => {
+      const { [key]: url } = SHEETS_CONFIG
+      const fallback = () =>
+        fetchSheetRecords(fallbackCsvUrl(key)).then((rows) => {
+          if (rows?.length) return rows
+          throw new Error(`El CSV por defecto ${FALLBACK_CSV[key]} está vacío.`)
+        })
+      if (!url) return fallback()
+      return fetchSheetRecords(url)
+        .then((rows) => (rows?.length ? rows : fallback()))
+        .catch((err) => {
+          console.warn(`Hoja "${key}" no disponible, usando CSV por defecto:`, err)
+          return fallback()
+        })
+    }
 
     // 1. Textos generales (clave -> valor)
-    fetchSheetRecords(SHEETS_CONFIG.general)
+    loadSheet('general')
       .then((rows) => {
         if (cancelled || !rows?.length) return
         const mapped = { ...FALLBACK_GENERAL }
@@ -53,7 +89,7 @@ export function ContentProvider({ children }) {
       .finally(finishLoading('general'))
 
     // 2. Palmarés (codigo, nombre, anos)
-    fetchSheetRecords(SHEETS_CONFIG.palmares)
+    loadSheet('palmares')
       .then((rows) => {
         if (cancelled || !rows?.length) return
         const parsed = rows
@@ -68,8 +104,8 @@ export function ContentProvider({ children }) {
       .catch(fallbackLogger('palmarés'))
       .finally(finishLoading('palmares'))
 
-    // 3. Media (tipo, titulo, simulador, imagen, video_url, ancho)
-    fetchSheetRecords(SHEETS_CONFIG.media)
+    // 3. Media (tipo, titulo, simulador, imagen, video_url, ancho, url_post, historia, ancho_px, alto_px)
+    loadSheet('media')
       .then((rows) => {
         if (cancelled || !rows?.length) return
         const parsed = rows
@@ -86,6 +122,10 @@ export function ContentProvider({ children }) {
               img,
               videoUrl,
               wide: normalizeKey(getField(row, 'ancho')) === 'grande',
+              urlPost: instagramPostUrl(getField(row, 'url_post')),
+              story: getField(row, 'historia'),
+              width: Number(getField(row, 'ancho_px')) || 0,
+              height: Number(getField(row, 'alto_px')) || 0,
             }
           })
           .filter((item) => item.title && (item.img || item.videoUrl))
@@ -95,7 +135,7 @@ export function ContentProvider({ children }) {
       .finally(finishLoading('media'))
 
     // 4. Noticias X (url, fecha, categoria, texto)
-    fetchSheetRecords(SHEETS_CONFIG.noticias)
+    loadSheet('noticias')
       .then((rows) => {
         if (cancelled || !rows?.length) return
         const parsed = rows
@@ -107,6 +147,8 @@ export function ContentProvider({ children }) {
             text: getField(row, 'texto'),
           }))
           .filter((item) => item.url)
+        // Más recientes primero; las fechas no interpretables quedan al final en su orden.
+        parsed.sort((a, b) => dateSortKey(b.date) - dateSortKey(a.date))
         if (parsed.length) {
           setTweets(parsed)
           setTweetsLive(true)
@@ -116,7 +158,7 @@ export function ContentProvider({ children }) {
       .finally(finishLoading('noticias'))
 
     // 5. Patrocinadores (nombre, url, logo_url)
-    fetchSheetRecords(SHEETS_CONFIG.patrocinadores)
+    loadSheet('patrocinadores')
       .then((rows) => {
         if (cancelled || !rows?.length) return
         const parsed = rows
@@ -132,7 +174,7 @@ export function ContentProvider({ children }) {
       .finally(finishLoading('patrocinadores'))
 
     // 6. Pilotos
-    fetchSheetRecords(SHEETS_CONFIG.pilotos)
+    loadSheet('pilotos')
       .then((rows) => {
         if (cancelled || !rows) return
         const records = rows
@@ -144,8 +186,24 @@ export function ContentProvider({ children }) {
             age: getField(row, 'Edad'),
             bio: getField(row, 'Bibliografia HTML'),
             career: getField(row, 'Trayectoria'),
+            // Solo se guardan las redes con valor: las vacías no se muestran en la ficha.
+            socials: [
+              ['instagram', 'Instagram'],
+              ['x', 'X'],
+              ['youtube', 'YouTube'],
+              ['tiktok', 'TikTok'],
+              ['facebook', 'Facebook'],
+              ['twitch', 'Twitch'],
+            ]
+              .map(([key, label]) => ({ key, url: socialUrl(key, getField(row, label)) }))
+              .filter((item) => item.url),
           }))
           .filter((pilot) => pilot.name && pilot.slug)
+        // Orden aleatorio en cada carga para no favorecer siempre a los mismos pilotos.
+        for (let i = records.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1))
+          ;[records[i], records[j]] = [records[j], records[i]]
+        }
         setPilots(records)
         setPilotsError(records.length ? '' : 'No hay pilotos válidos en la hoja.')
       })

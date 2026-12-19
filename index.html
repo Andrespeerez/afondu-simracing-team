@@ -17,31 +17,49 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "SportsTeam",
-      "name": "Afondu SimRacing",
-      "alternateName": "Afondu",
-      "url": "https://afondusimracing.com/",
-      "sport": "SimRacing / Motorsport Virtual",
-      "description": "Equipo de competición virtual especializado en Subidas de Montaña, Rally y Circuitos en Assetto Corsa e iRacing.",
-      "foundingDate": "2022",
-      "knowsAbout": ["Subidas de Montaña", "Rally", "SimRacing", "Assetto Corsa", "iRacing", "SCERv", "CEMv"],
-      "award": [
-        "SCERv (2022, 2023, 2025)",
-        "CEMv (2024, 2025)",
-        "CEAXv (2023, 2024, 2025)",
-        "CAAMv (2025)",
-        "Liga CNSAC (2025)",
-        "CERAv (2024)"
-      ],
-      "sameAs": [
-        "https://twitter.com/afondusimracing",
-        "https://instagram.com/afondusimracing"
-      ],
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "email": "contacto@afondusimracing.com",
-        "contactType": "management"
-      }
+      "@graph": [
+        {
+          "@type": "SportsTeam",
+          "@id": "https://afondusimracing.com/#team",
+          "name": "Afondu SimRacing",
+          "alternateName": "Afondu",
+          "url": "https://afondusimracing.com/",
+          "logo": "https://afondusimracing.com/log_casco_relieve_negro.webp",
+          "image": "https://afondusimracing.com/log_casco_relieve_negro.webp",
+          "sport": "SimRacing / Motorsport Virtual",
+          "description": "Equipo de competición virtual especializado en Subidas de Montaña, Rally y Circuitos en Assetto Corsa e iRacing.",
+          "foundingDate": "2022",
+          "knowsAbout": ["Subidas de Montaña", "Rally", "SimRacing", "Assetto Corsa", "iRacing", "SCERv", "CEMv"],
+          "award": [
+            "SCERv (2022, 2023, 2025)",
+            "CEMv (2024, 2025)",
+            "CEAXv (2023, 2024, 2025)",
+            "CAAMv (2025)",
+            "Liga CNSAC (2025)",
+            "CERAv (2024)"
+          ],
+          "sameAs": [
+            "https://www.youtube.com/@AfonduSimracing",
+            "https://x.com/afondusimracing",
+            "https://www.instagram.com/afondusimracing/"
+          ],
+          "email": "contacto@afondusimracing.com",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "email": "contacto@afondusimracing.com",
+            "contactType": "management",
+            "availableLanguage": "es"
+          }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://afondusimracing.com/#website",
+          "url": "https://afondusimracing.com/",
+          "name": "Afondu SimRacing",
+          "inLanguage": "es-ES",
+          "publisher": { "@id": "https://afondusimracing.com/#team" }
+        }
+      ]
     }
     </script>
 

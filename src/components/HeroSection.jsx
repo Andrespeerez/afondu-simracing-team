@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useContent } from '../context/content-store'
 import TypewriterText from './TypewriterText'
 import LoadingWheel from './LoadingWheel'
+import { handleSectionLink } from '../lib/scroll'
 
 let youtubeApiPromise = null
 
@@ -30,6 +31,7 @@ export default function HeroSection() {
   const { general, loading } = useContent()
   const youtubeId = general.hero_youtube_id
   const mediaRef = useRef(null)
+  const [inView, setInView] = useState(false)
   const [apiError, setApiError] = useState(false)
   const [showCover, setShowCover] = useState(true)
   const [videoPlaying, setVideoPlaying] = useState(false)
@@ -55,9 +57,21 @@ export default function HeroSection() {
     }
   }, [])
 
+  // El reproductor solo se crea cuando el hero está a la vista; fuera de pantalla se destruye.
   useEffect(() => {
     const box = mediaRef.current
-    if (!box || !youtubeId) return
+    if (!box) return undefined
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 },
+    )
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const box = mediaRef.current
+    if (!box || !youtubeId || !inView) return
 
     let cancelled = false
     let player = null
@@ -149,11 +163,12 @@ export default function HeroSection() {
             if (cancelled) return
             const iframe = event.target.getIframe()
             if (iframe) {
+              // Alineado abajo: si sobra altura, el recorte cae por arriba y no corta la parte inferior del vídeo.
               Object.assign(iframe.style, {
                 position: 'absolute',
                 left: '50%',
-                top: '50%',
-                transform: 'translate(-50%, -50%)',
+                bottom: '0',
+                transform: 'translateX(-50%)',
                 border: '0',
                 pointerEvents: 'none',
               })
@@ -218,8 +233,10 @@ export default function HeroSection() {
       clearTimeout(coverTimer)
       observer.disconnect()
       destroyPlayer()
+      setVideoPlaying(false)
+      setShowCover(true)
     }
-  }, [youtubeId])
+  }, [youtubeId, inView])
 
   return (
     <section
@@ -240,8 +257,9 @@ export default function HeroSection() {
             frameBorder="0"
           />
         )}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-carbon to-transparent lg:landscape:inset-0 lg:landscape:h-auto lg:landscape:bg-gradient-to-t lg:landscape:from-carbon lg:landscape:via-carbon/60 lg:landscape:to-carbon/10" />
-        <div className="pointer-events-none absolute inset-0 hidden lg:landscape:block bg-gradient-to-r from-carbon/80 via-transparent to-transparent" />
+        {/* Degradados por encima del vídeo y la portada (z-25) para fundir el borde inferior con el fondo */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 z-[25] bg-gradient-to-t from-carbon to-transparent lg:landscape:inset-0 lg:landscape:h-auto lg:landscape:bg-gradient-to-t lg:landscape:from-carbon lg:landscape:via-carbon/60 lg:landscape:to-carbon/10" />
+        <div className="pointer-events-none absolute inset-0 z-[25] hidden lg:landscape:block bg-gradient-to-r from-carbon/80 via-transparent to-transparent" />
         {/* Oculta los controles que YouTube muestra al pausar o al terminar el vídeo */}
         {!apiError && youtubeId && (
           <div
@@ -255,7 +273,7 @@ export default function HeroSection() {
           />
         )}
         {/* Rueda de carga sobre la portada mientras el vídeo arranca */}
-        {!apiError && youtubeId && showCover && !videoPlaying && (
+        {!apiError && youtubeId && inView && showCover && !videoPlaying && (
           <LoadingWheel size={56} className="absolute inset-0 z-30" />
         )}
       </div>
@@ -290,12 +308,14 @@ export default function HeroSection() {
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <a
               href="#contacto"
+              onClick={(event) => handleSectionLink(event, '#contacto')}
               className="bg-brand hover:bg-brand-dark text-white font-semibold text-xs uppercase tracking-[0.18em] px-6 sm:px-7 py-3.5 sm:py-4 transition-colors"
             >
               Contacto
             </a>
             <a
               href="#media"
+              onClick={(event) => handleSectionLink(event, '#media')}
               className="bg-transparent hover:bg-white/5 text-white border border-white/25 hover:border-brand font-semibold text-xs uppercase tracking-[0.18em] px-6 sm:px-7 py-3.5 sm:py-4 transition-colors"
             >
               Galería y Onboards

@@ -6,7 +6,7 @@ export default function PalmaresSection() {
   const { palmares, loading } = useContent()
 
   return (
-    <section id="palmares" className="py-16 sm:py-24 bg-carbon border-b border-white/10">
+    <section id="palmares" className="py-16 sm:py-24 bg-team-gray border-b border-white/10">
       <div className="max-w-6xl mx-auto px-6">
         <div className="grid md:grid-cols-12 gap-8 md:gap-12">
           <div className="md:col-span-4">

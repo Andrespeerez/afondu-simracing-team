@@ -5,9 +5,12 @@ export const FALLBACK_GENERAL = {
   hero_youtube_id: 'HOmF9rxv_40',
   quienes_somos:
     'Afondu SimRacing lo formamos un grupo de amigos que comparte una misma forma de entender la competición: con seriedad, respeto por el crono y una clara especialización en el Rally y las Subidas en Cuesta. No entendemos esto como algo individual, sino como un esfuerzo colectivo donde compartir información, reglajes y trazadas es lo que nos hace avanzar.',
+  actividad_titulo: 'Assetto Corsa',
   actividad_actual:
     'Nuestra estructura se ha consolidado en Assetto Corsa, aprovechando la versatilidad de la plataforma para competir en los campeonatos nacionales de montaña y rally más exigentes.',
-  proyecto_2026:
+  proyecto_titulo: 'Proyecto 2026',
+  proyecto_etiqueta: 'iRacing',
+  proyecto_texto:
     'El equipo entra en una nueva fase de expansión con el objetivo de dar el salto oficial a iRacing, trasladando nuestra metodología de puesta a punto a pruebas de resistencia y circuitos.',
   email_contacto: 'contacto@afondusimracing.com',
   url_discord: 'https://discord.com',
@@ -32,7 +35,12 @@ export const FALLBACK_MEDIA = [
     sim: 'Assetto Corsa',
     wide: true,
     img: '/gallery/1.webp',
+    width: 1600,
+    height: 900,
     videoUrl: '',
+    urlPost: 'https://www.instagram.com/afondusimracing/',
+    story:
+      'Última manga del SCERv en la subida al Fito. El Siller N5 aguantó el ritmo desde la primera sección y firmó uno de los mejores tiempos del fin de semana.',
   },
   {
     id: '2',
@@ -41,7 +49,11 @@ export const FALLBACK_MEDIA = [
     sim: 'Assetto Corsa',
     wide: false,
     img: '/gallery/2.webp',
+    width: 1600,
+    height: 900,
     videoUrl: '',
+    urlPost: 'https://www.instagram.com/afondusimracing/',
+    story: 'Tramo de tierra con el M3, buscando tracción en las zonas más rotas. Un juguete complicado, pero muy agradecido cuando sale bien.',
   },
   {
     id: '3',
@@ -50,7 +62,10 @@ export const FALLBACK_MEDIA = [
     sim: 'Assetto Corsa',
     wide: false,
     img: '/gallery/3.webp',
+    width: 1600,
+    height: 900,
     videoUrl: '',
+    story: 'El Compacto en la subida de Chandata. Ajuste de frenada y mucha paciencia con el asfalto suelto en las curvas cerradas.',
   },
   {
     id: '4',
@@ -59,6 +74,8 @@ export const FALLBACK_MEDIA = [
     sim: 'Assetto Corsa',
     wide: false,
     img: '/gallery/4.webp',
+    width: 1600,
+    height: 900,
     videoUrl: '',
   },
   {
@@ -68,7 +85,11 @@ export const FALLBACK_MEDIA = [
     sim: 'iRacing 2026',
     wide: true,
     img: '/gallery/5.webp',
+    width: 1600,
+    height: 900,
     videoUrl: '',
+    urlPost: 'https://www.instagram.com/afondusimracing/',
+    story: 'Primeros test del GT3 con vistas al proyecto 2026 en iRacing. El coche pide confianza al frenar y mucha constancia con el gas.',
   },
   {
     id: '6',
@@ -77,6 +98,8 @@ export const FALLBACK_MEDIA = [
     sim: 'Assetto Corsa',
     wide: false,
     img: '/gallery/6.webp',
+    width: 1600,
+    height: 900,
     videoUrl: '',
   },
   {
@@ -86,6 +109,8 @@ export const FALLBACK_MEDIA = [
     sim: 'Assetto Corsa',
     wide: false,
     img: '/gallery/7.webp',
+    width: 1600,
+    height: 1205,
     videoUrl: '',
   },
   {
@@ -95,6 +120,8 @@ export const FALLBACK_MEDIA = [
     sim: 'Assetto Corsa',
     wide: false,
     img: '/gallery/8.webp',
+    width: 1600,
+    height: 1600,
     videoUrl: '',
   },
   {
@@ -104,6 +131,8 @@ export const FALLBACK_MEDIA = [
     sim: 'Assetto Corsa',
     wide: true,
     img: 'https://img.youtube.com/vi/HOmF9rxv_40/maxresdefault.jpg',
+    width: 1280,
+    height: 720,
     videoUrl: 'https://www.youtube.com/watch?v=HOmF9rxv_40',
   },
 ]
@@ -113,21 +142,21 @@ export const FALLBACK_TWEETS = [
     id: '1890000000000000001',
     date: '14 NOV',
     tag: 'CEMv · MONTAÑA',
-    text: 'Victoria de categoría y récord de tramo en la Subida Internacional al Fito. Gran trabajo de todo el equipo poniendo a punto la barqueta durante toda la semana.',
+    text: 'Victoria de categoría y récord de tramo en el Fito 🏁 La barqueta iba fina desde los entrenos del viernes.',
     url: 'https://x.com/afondusimracing',
   },
   {
     id: '1890000000000000002',
     date: '02 NOV',
     tag: 'SCERv · RALLY',
-    text: 'Cerramos el rally nocturno en segunda posición absoluta tras una última sección muy delicada con neumáticos medios. Seguimos sumando puntos clave para el campeonato.',
+    text: 'Segundos en el rally nocturno. Última sección con medios y mucha cautela, pero sumamos.',
     url: 'https://x.com/afondusimracing',
   },
   {
     id: '1890000000000000003',
     date: '19 OCT',
     tag: 'PROYECTO 2026',
-    text: 'Primeros test oficiales de resistencia preparando el salto a iRacing para la temporada 2026. Telemetría, relevos y ritmo muy sólido desde las primeras vueltas.',
+    text: 'Primeros relevos de resistencia en iRacing. Falta ritmo, sobra ilusión.',
     url: 'https://x.com/afondusimracing',
   },
 ]

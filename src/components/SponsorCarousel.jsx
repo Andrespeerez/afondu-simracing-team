@@ -13,7 +13,14 @@ export default function SponsorCarousel({ sponsors, fadeFrom = 'from-carbon' }) 
   const isPausedRef = useRef(false)
 
   const sponsorsCount = sponsors.length
-  const extendedSponsors = [...sponsors, ...sponsors, ...sponsors]
+  // Copias suficientes para que el bucle tape toda la pantalla en cualquier punto.
+  const copies = sponsorsCount
+    ? Math.max(
+        3,
+        Math.ceil((typeof window !== 'undefined' ? window.innerWidth : 1280) / (sponsorsCount * 112)) + 2,
+      )
+    : 3
+  const extendedSponsors = Array.from({ length: copies }, () => sponsors).flat()
 
   useEffect(() => {
     const container = containerRef.current
@@ -30,7 +37,12 @@ export default function SponsorCarousel({ sponsors, fadeFrom = 'from-carbon' }) 
     // Las posiciones solo se miden al montar y cuando cambia algún tamaño,
     // nunca dentro del bucle de animación.
     const measure = () => {
-      singleSetWidth = container.scrollWidth / 3
+      const firstOfNextSet = itemRefs.current[sponsorsCount]
+      const firstOfSet = itemRefs.current[0]
+      singleSetWidth =
+        firstOfNextSet && firstOfSet
+          ? firstOfNextSet.offsetLeft - firstOfSet.offsetLeft
+          : container.scrollWidth / copies
       centers = itemRefs.current.map((el) => (el ? el.offsetLeft + el.offsetWidth / 2 : 0))
       viewportHalf = window.innerWidth / 2
     }
@@ -41,11 +53,8 @@ export default function SponsorCarousel({ sponsors, fadeFrom = 'from-carbon' }) 
       }
 
       if (singleSetWidth > 0) {
-        if (offsetRef.current <= -singleSetWidth * 2) {
-          offsetRef.current += singleSetWidth
-        } else if (offsetRef.current >= 0) {
-          offsetRef.current -= singleSetWidth
-        }
+        while (offsetRef.current <= -singleSetWidth) offsetRef.current += singleSetWidth
+        while (offsetRef.current > 0) offsetRef.current -= singleSetWidth
       }
 
       container.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`
@@ -115,7 +124,7 @@ export default function SponsorCarousel({ sponsors, fadeFrom = 'from-carbon' }) 
       clearTimeout(resizeTimer)
       window.removeEventListener('resize', onResize)
     }
-  }, [sponsorsCount])
+  }, [sponsorsCount, copies])
 
   const handlePointerDown = (event) => {
     isDraggingRef.current = true
@@ -184,7 +193,7 @@ export default function SponsorCarousel({ sponsors, fadeFrom = 'from-carbon' }) 
                   src={sponsor.logoUrl}
                   alt={sponsor.name}
                   wheelSize={28}
-                  className="max-h-10 sm:max-h-12 max-w-[96px] sm:max-w-[140px] object-contain opacity-70 group-hover:opacity-100 transition-opacity"
+                  className="h-9 sm:h-11 w-auto max-w-[100px] sm:max-w-[150px] object-contain opacity-85 group-hover:opacity-100 transition-opacity"
                 />
               ) : (
                 <span className="font-display italic font-extrabold text-base sm:text-xl tracking-wider uppercase text-white group-hover:text-brand transition-colors">

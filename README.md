@@ -16,9 +16,9 @@ La web lee los contenidos de un Google Sheets publicado como CSV. Cada pestaña 
 | Variable | Pestaña | Columnas |
 | --- | --- | --- |
 | `VITE_SHEETS_PILOTOS` | Pilotos | `Slug`, `Nombre`, `Foto`, `Edad`, `Bibliografia HTML`, `Trayectoria`, `Instagram`, `X`, `YouTube`, `TikTok`, `Facebook`, `Twitch` |
-| `VITE_SHEETS_GENERAL` | General | `clave`, `valor` (`hero_subtitulo`, `hero_descripcion`, `hero_youtube_id`, `quienes_somos`, `actividad_actual`, `proyecto_2026`, `email_contacto`, `url_discord`, `url_instagram`, `url_x`) |
+| `VITE_SHEETS_GENERAL` | General | `clave`, `valor` (`hero_subtitulo`, `hero_descripcion`, `hero_youtube_id`, `quienes_somos`, `actividad_titulo`, `actividad_actual`, `proyecto_titulo`, `proyecto_etiqueta`, `proyecto_texto`, `email_contacto`, `url_discord`, `url_instagram`, `url_x`) |
 | `VITE_SHEETS_PALMARES` | Palmarés | `codigo`, `nombre`, `anos` |
-| `VITE_SHEETS_MEDIA` | Media | `tipo` (`foto`/`video`), `titulo`, `simulador`, `imagen`, `video_url`, `ancho` (`grande`/`normal`) |
+| `VITE_SHEETS_MEDIA` | Media | `tipo` (`foto`/`video`), `titulo`, `simulador`, `imagen`, `video_url`, `ancho` (`grande`/`normal`, ya no se usa), `url_post` (enlace opcional de Instagram), `historia` (texto opcional que acompaña a la foto ampliada), `ancho_px`, `alto_px` (dimensiones reales en píxeles, para colocar la imagen sin saltos) |
 | `VITE_SHEETS_NOTICIAS` | Noticias X | `url`, `fecha`, `categoria`, `texto` |
 | `VITE_SHEETS_PATROCINADORES` | Patrocinadores | `nombre`, `url`, `logo_url` |
 
@@ -28,6 +28,12 @@ Pasos para publicar una pestaña en Google Sheets:
 2. Elige la pestaña y el formato **Valores separados por comas (.csv)**.
 3. Copia la URL y pégala en la variable de entorno correspondiente.
 
-Si falta una URL, se usan los datos de respaldo de `src/data/fallbacks.js`. La URL de pilotos trae un valor por defecto en `src/config/sheets.js`.
+Si falta una URL, la hoja publicada falla o llega vacía, se usan los CSV por defecto de `public/sheets/` (`general.csv`, `palmares.csv`, `media.csv`, `noticias.csv`, `patrocinadores.csv`, `pilotos.csv`). Se generan desde `src/data/fallbacks.js` con `npm run csv:fallback`. La URL de pilotos trae un valor por defecto en `src/config/sheets.js`. Si tampoco se puede leer el CSV por defecto, quedan los datos de `src/data/fallbacks.js`.
+
+En Media, `url_post` es opcional: si contiene una URL de `instagram.com` (por ejemplo, la cuenta del equipo), la imagen ampliada muestra el botón "Ver publicación de Instagram" y la abre directamente en una pestaña nueva. Si está vacío o no es una URL de Instagram, el botón no aparece. `historia` es opcional: es un párrafo libre que se muestra debajo del título en la imagen ampliada; respeta los saltos de línea.
 
 Copia `.env.example` a `.env` para configurarlo en local. En Vercel, añade las mismas variables en **Project Settings → Environment Variables** y vuelve a desplegar.
+
+## Imágenes de la galería
+
+`npm run gallery:optimize` reduce las imágenes de `public/gallery/` a un máximo de 1600 px de ancho en WebP (sobrescribe los originales). `npm run csv:fallback` regenera los CSV por defecto de `public/sheets/` a partir de `src/data/fallbacks.js`.

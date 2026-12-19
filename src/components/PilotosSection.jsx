@@ -1,10 +1,11 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import DOMPurify from 'dompurify'
 import { useContent } from '../context/content-store'
-import { getField, socialUrl } from '../lib/sheets'
 import SectionHeading from './SectionHeading'
 import LoadingWheel from './LoadingWheel'
 import SmartImage from './SmartImage'
+import CircuitLines from './CircuitLines'
+import ModalCircuitLines from './ModalCircuitLines'
 
 function InstagramIcon(props) {
   return (
@@ -64,20 +65,15 @@ const PLATFORMS = [
 ]
 
 function PilotSocialLinks({ pilot }) {
-  const links = PLATFORMS.map(([key, label, Icon]) => ({
-    key,
-    label,
-    Icon,
-    url: socialUrl(key, getField(pilot, label)),
-  })).filter((item) => item.url)
+  const links = PLATFORMS.map(([key, label, Icon]) => {
+    const social = pilot.socials?.find((item) => item.key === key)
+    return { key, label, Icon, url: social?.url || '' }
+  }).filter((item) => item.url)
 
   if (!links.length) return null
 
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
-        Redes
-      </span>
       {links.map(({ key, label, url, Icon }) => (
         <a
           key={key}
@@ -86,7 +82,7 @@ function PilotSocialLinks({ pilot }) {
           rel="noopener noreferrer"
           title={label}
           aria-label={label}
-          className="text-neutral-400 hover:text-brand transition-colors focus:outline-none focus-visible:text-brand"
+          className="text-neutral-200 hover:text-brand transition-colors focus:outline-none focus-visible:text-brand"
         >
           {createElement(Icon, { className: 'w-5 h-5' })}
         </a>
@@ -99,6 +95,8 @@ export default function PilotosSection() {
   const { pilots, pilotsLoading: loading, pilotsError: error } = useContent()
   const [selectedPilot, setSelectedPilot] = useState(null)
   const [activeIndex, setActiveIndex] = useState(0)
+  const [hovered, setHovered] = useState(false)
+  const [direction, setDirection] = useState(1)
   const dragRef = useRef({ startX: 0, dragging: false, moved: false })
 
   const total = pilots.length
@@ -106,11 +104,15 @@ export default function PilotosSection() {
   const activePilot = total ? pilots[currentIndex] : null
 
   const goTo = (index) => {
-    if (total) setActiveIndex(((index % total) + total) % total)
+    if (!total) return
+    setDirection(index >= currentIndex ? 1 : -1)
+    setActiveIndex(((index % total) + total) % total)
   }
 
-  const go = (direction) => {
-    if (total) setActiveIndex((prev) => (((prev + direction) % total) + total) % total)
+  const go = (step) => {
+    if (!total) return
+    setDirection(step)
+    setActiveIndex((prev) => (((prev + step) % total) + total) % total)
   }
 
   useEffect(() => {
@@ -126,6 +128,18 @@ export default function PilotosSection() {
       window.removeEventListener('keydown', onKeyDown)
     }
   }, [selectedPilot])
+
+  // Avance automático cada 5 s; se pausa al pasar el ratón, arrastrar, abrir la ficha o con movimiento reducido.
+  useEffect(() => {
+    if (!total || selectedPilot || hovered) return undefined
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    const timer = setInterval(() => {
+      if (document.hidden) return
+      setDirection(1)
+      setActiveIndex((prev) => (((prev + 1) % total) + total) % total)
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [total, selectedPilot, hovered, activeIndex])
 
   const handleStageKeyDown = (event) => {
     if (event.key === 'ArrowLeft') {
@@ -176,8 +190,9 @@ export default function PilotosSection() {
   const safeBio = selectedPilot?.bio ? DOMPurify.sanitize(selectedPilot.bio) : ''
 
   return (
-    <section id="pilotos" className="py-16 sm:py-24 bg-surface border-b border-white/10">
-      <div className="max-w-6xl mx-auto px-6">
+    <section id="pilotos" className="relative py-16 sm:py-24 bg-carbon border-b border-white/10 overflow-hidden">
+      <CircuitLines />
+      <div className="relative z-10 max-w-6xl mx-auto px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8 sm:mb-10">
           <SectionHeading eyebrow="Los protagonistas" title="Pilotos" />
 
@@ -232,6 +247,8 @@ export default function PilotosSection() {
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerCancel}
               onPointerLeave={handlePointerCancel}
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
               className="relative h-[370px] sm:h-[380px] md:h-[450px] overflow-hidden select-none cursor-grab active:cursor-grabbing outline-none focus-visible:ring-1 focus-visible:ring-brand/60"
               style={{ touchAction: 'pan-y' }}
             >
@@ -291,24 +308,25 @@ export default function PilotosSection() {
                 )
               })}
 
-              <div className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-20 bg-gradient-to-r from-surface to-transparent z-30" />
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-20 bg-gradient-to-l from-surface to-transparent z-30" />
+              <div className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-20 bg-gradient-to-r from-carbon to-transparent z-30" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-20 bg-gradient-to-l from-carbon to-transparent z-30" />
             </div>
 
             {activePilot && (
               <div
-                className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 text-center sm:text-left"
+                key={`${currentIndex}-${direction}`}
+                className={`mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 text-center sm:text-left ${
+                  direction >= 0 ? 'pilot-name-in' : 'pilot-name-in-rev'
+                }`}
                 aria-live="polite"
               >
                 <div>
                   <h3 className="font-display italic font-bold text-3xl sm:text-4xl uppercase text-white leading-none">
                     {activePilot.name}
                   </h3>
-                  {(activePilot.age || activePilot.career) && (
+                  {activePilot.age && (
                     <p className="text-xs text-neutral-500 mt-2 font-mono uppercase tracking-wider">
-                      {activePilot.age ? `${activePilot.age} años` : ''}
-                      {activePilot.age && activePilot.career ? ' · ' : ''}
-                      {activePilot.career || ''}
+                      {activePilot.age} años
                     </p>
                   )}
                 </div>
@@ -327,28 +345,29 @@ export default function PilotosSection() {
 
       {selectedPilot && (
         <div
-          className="fixed inset-0 z-[60] bg-black/90 overflow-y-auto p-4 sm:p-8"
+          className="fixed inset-0 z-[60] bg-black/95 overflow-y-auto p-4 sm:p-8"
           onClick={() => setSelectedPilot(null)}
         >
+          {/* Patrón propio de curvas rojas alrededor del modal */}
+          <div className="pointer-events-none fixed inset-0" aria-hidden="true">
+            <ModalCircuitLines />
+          </div>
           <div
-            className="max-w-5xl mx-auto my-6 bg-panel border border-white/15"
+            className="relative z-10 max-w-4xl mx-auto my-6 sm:my-10 bg-carbon border border-white/15 rounded-2xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95)]"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex justify-between items-center p-5 border-b border-white/10">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-brand">
-                Ficha de piloto · {selectedPilot.slug}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedPilot(null)}
-                className="text-xs font-mono uppercase text-neutral-400 hover:text-white"
-              >
-                Cerrar ✕
-              </button>
-            </div>
+            {/* Cerrar flotando en la esquina superior derecha */}
+            <button
+              type="button"
+              onClick={() => setSelectedPilot(null)}
+              aria-label="Cerrar ficha de piloto"
+              className="absolute top-4 right-4 z-20 w-10 h-10 flex items-center justify-center rounded-full bg-black/70 border border-white/20 text-neutral-200 hover:text-white hover:border-brand transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <span className="text-lg leading-none" aria-hidden="true">✕</span>
+            </button>
             {/* Cabecera: foto y detalles del piloto */}
-            <div className="grid md:grid-cols-[minmax(0,320px)_1fr]">
-              <div className="relative overflow-hidden aspect-[4/3] md:aspect-auto md:min-h-[360px] bg-neutral-900">
+            <div className="grid md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)] gap-8 lg:gap-10 items-start p-6 sm:p-8 lg:p-10">
+              <div className="relative w-full max-w-[220px] sm:max-w-[240px] md:max-w-none mx-auto md:mx-0 aspect-[4/5] max-h-[340px] overflow-hidden rounded-xl border border-white/10 bg-neutral-900">
                 {selectedPilot.photo ? (
                   <SmartImage
                     src={selectedPilot.photo}
@@ -358,33 +377,45 @@ export default function PilotosSection() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full min-h-[240px] flex items-center justify-center font-display text-6xl text-neutral-700">
+                  <div className="w-full h-full min-h-[200px] flex items-center justify-center font-display text-6xl text-neutral-700">
                     {selectedPilot.name.slice(0, 1)}
                   </div>
                 )}
               </div>
-              <div className="p-6 sm:p-8 lg:p-10 flex flex-col">
-                <p className="font-mono text-xs uppercase tracking-widest text-brand mb-3">
+              <div className="flex flex-col self-stretch pr-10 sm:pr-12">
+                <p className="font-mono text-xs uppercase tracking-widest text-red-400 mb-3">
                   Piloto Afondu
                 </p>
                 <h3 className="font-display italic font-extrabold text-5xl sm:text-6xl uppercase leading-[0.95] mb-4">
                   {selectedPilot.name}
                 </h3>
-                {(selectedPilot.age || selectedPilot.career) && (
-                  <p className="font-mono text-xs text-neutral-400 uppercase tracking-wider leading-relaxed">
-                    {selectedPilot.age ? `${selectedPilot.age} AÑOS` : ''}
-                    {selectedPilot.age && selectedPilot.career ? ' · ' : ''}
-                    {selectedPilot.career || ''}
+                {selectedPilot.age && (
+                  <p className="font-mono text-xs text-neutral-200 uppercase tracking-wider leading-relaxed">
+                    {selectedPilot.age} AÑOS
                   </p>
                 )}
-                <div className="mt-6 md:mt-auto md:pt-8">
-                  <PilotSocialLinks pilot={selectedPilot} />
-                </div>
+                {/* Redes: abajo a la derecha de la sección de datos, bajo el nombre */}
+                {selectedPilot.socials?.length > 0 && (
+                  <div className="mt-6 md:mt-auto md:pt-8 flex justify-end">
+                    <PilotSocialLinks pilot={selectedPilot} />
+                  </div>
+                )}
               </div>
             </div>
+            {/* Trayectoria: sección propia, solo si el piloto tiene texto */}
+            {selectedPilot.career && (
+              <div className="border-t border-white/15 px-6 sm:px-8 lg:px-10 py-6 sm:py-8">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-300 mb-4">
+                  Trayectoria
+                </p>
+                <p className="text-sm sm:text-base text-neutral-100 leading-relaxed whitespace-pre-line">
+                  {selectedPilot.career}
+                </p>
+              </div>
+            )}
             {/* Descripción: ocupa todo el ancho y la altura que necesite */}
-            <div className="border-t border-white/10 p-6 sm:p-8 lg:p-10">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500 mb-4">
+            <div className="border-t border-white/15 px-6 sm:px-8 lg:px-10 py-6 sm:py-8">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-300 mb-4">
                 Sobre el piloto
               </p>
               {selectedPilot.bio ? (
@@ -393,7 +424,7 @@ export default function PilotosSection() {
                   dangerouslySetInnerHTML={{ __html: safeBio }}
                 />
               ) : (
-                <p className="text-sm text-neutral-500">
+                <p className="text-sm text-neutral-300">
                   Este piloto todavía no tiene biografía publicada.
                 </p>
               )}

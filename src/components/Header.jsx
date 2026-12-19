@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { handleSectionLink } from '../lib/scroll'
 
 const LINKS = [
   ['#equipo', 'Equipo'],
@@ -13,7 +14,12 @@ export default function Header() {
   return (
     <header className="fixed top-0 w-full z-40 bg-carbon border-b border-white/10">
       <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
-        <a href="#inicio" className="flex items-center gap-2.5 shrink-0" aria-label="Afondu SimRacing — Inicio">
+        <a
+          href="#inicio"
+          onClick={(event) => handleSectionLink(event, '#inicio')}
+          className="flex items-center gap-2.5 shrink-0"
+          aria-label="Afondu SimRacing — Inicio"
+        >
           <img
             src="/casco_no_fondo_letras.webp"
             alt="Logo de Afondu SimRacing"
@@ -31,7 +37,12 @@ export default function Header() {
 
         <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-xs font-medium uppercase tracking-[0.15em] text-neutral-300">
           {LINKS.map(([href, label]) => (
-            <a key={href} href={href} className="hover:text-brand transition-colors">
+            <a
+              key={href}
+              href={href}
+              onClick={(event) => handleSectionLink(event, href)}
+              className="hover:text-brand transition-colors"
+            >
               {label}
             </a>
           ))}
@@ -39,6 +50,7 @@ export default function Header() {
 
         <a
           href="#contacto"
+          onClick={(event) => handleSectionLink(event, '#contacto')}
           className="hidden sm:inline-block text-xs font-semibold uppercase tracking-[0.15em] text-white bg-brand hover:bg-brand-dark px-5 py-2.5 transition-colors"
         >
           Contacto
@@ -73,7 +85,10 @@ export default function Header() {
             <a
               key={href}
               href={href}
-              onClick={() => setIsOpen(false)}
+              onClick={(event) => {
+                handleSectionLink(event, href)
+                setIsOpen(false)
+              }}
               className="py-3 text-xs font-medium uppercase tracking-[0.2em] text-neutral-300 hover:text-brand transition-colors border-b border-white/5"
             >
               {label}
@@ -81,7 +96,10 @@ export default function Header() {
           ))}
           <a
             href="#contacto"
-            onClick={() => setIsOpen(false)}
+            onClick={(event) => {
+              handleSectionLink(event, '#contacto')
+              setIsOpen(false)
+            }}
             className="mt-4 text-center text-xs font-semibold uppercase tracking-[0.15em] text-white bg-brand hover:bg-brand-dark px-4 py-3 transition-colors"
           >
             Contacto

@@ -6,7 +6,7 @@ export default function SponsorStrip() {
   const { sponsors, loading } = useContent()
 
   return (
-    <section aria-label="Patrocinadores" className="py-3 sm:py-5 bg-surface">
+    <section aria-label="Patrocinadores" className="py-3 sm:py-5 bg-black">
       {loading.patrocinadores ? (
         <div className="flex items-center justify-center h-16 sm:h-20">
           <LoadingWheel size={32} />
