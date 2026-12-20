@@ -159,11 +159,6 @@ export default function MediaSection() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [openItem, openIndex, visibleMedia, safePage])
 
-  const openInstagram = () => {
-    if (!openItem?.urlPost) return
-    window.open(openItem.urlPost, '_blank', 'noopener,noreferrer')
-  }
-
   return (
     <section id="media" className="py-16 sm:py-24 bg-carbon border-b border-white/10">
       <div className="max-w-6xl mx-auto px-6">
@@ -215,9 +210,6 @@ export default function MediaSection() {
                       aspect={aspectOf(item)}
                       featured={idx === 0 && pageItems.length > 1}
                       onOpenImage={openMedia}
-                      onOpenVideo={(media) =>
-                        window.open(media.videoUrl, '_blank', 'noopener,noreferrer')
-                      }
                     />
                   ))}
                 </div>
@@ -243,9 +235,6 @@ export default function MediaSection() {
                             )
                           }
                           onOpenImage={openMedia}
-                          onOpenVideo={(media) =>
-                            window.open(media.videoUrl, '_blank', 'noopener,noreferrer')
-                          }
                         />
                       ))}
                     </div>
@@ -409,13 +398,14 @@ export default function MediaSection() {
                     <span className="font-mono text-xs text-neutral-400">{openItem.sim}</span>
                   </div>
                   {openItem.urlPost && (
-                    <button
-                      type="button"
-                      onClick={openInstagram}
+                    <a
+                      href={openItem.urlPost}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="px-3 py-2 bg-brand hover:bg-brand-dark text-white font-mono text-[10px] uppercase tracking-widest transition-colors"
                     >
                       Ver publicación de Instagram ↗
-                    </button>
+                    </a>
                   )}
                 </div>
                 {openItem.story && (
