@@ -12,9 +12,13 @@ export default function MediaItem({
   featured = false,
   onRatio,
   onOpenImage,
-  onOpenVideo,
 }) {
   const isVideo = item.type === 'video'
+  const isVideoLink = isVideo && Boolean(item.videoUrl)
+  const Wrapper = isVideoLink ? 'a' : 'figure'
+  const wrapperProps = isVideoLink
+    ? { href: item.videoUrl, target: '_blank', rel: 'noopener noreferrer' }
+    : { onClick: () => onOpenImage(item) }
 
   // En el bento de videos, la pieza destacada ocupa dos columnas y dos filas en
   // escritorio; las pequeñas se apilan a su lado sin dejar huecos.
@@ -23,8 +27,8 @@ export default function MediaItem({
     : undefined
 
   return (
-    <figure
-      onClick={() => (isVideo && item.videoUrl ? onOpenVideo(item) : onOpenImage(item))}
+    <Wrapper
+      {...wrapperProps}
       style={figureStyle}
       className={`${rowHeight ? '' : 'w-full'} ${
         featured ? 'sm:col-span-2 lg:col-span-2 lg:row-span-2 flex flex-col' : 'flex flex-col'
@@ -69,6 +73,6 @@ export default function MediaItem({
         </span>
         <span className="font-mono text-neutral-500 shrink-0">{item.sim}</span>
       </figcaption>
-    </figure>
+    </Wrapper>
   )
 }
