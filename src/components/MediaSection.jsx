@@ -15,6 +15,23 @@ const TABS = [
 
 const PAGE_SIZE = 8
 
+// Reparte los vídeos en la cuadrícula del bento (2 columnas en sm, 3 en lg) para que
+// todas las filas queden completas. El primero es destacado (2×2) y la última pieza
+// se ensancha si hace falta para cerrar la fila.
+function videoSpanClass(index, total) {
+  if (total === 1) return 'sm:col-span-2 lg:col-span-3'
+  if (total === 2) {
+    return index === 0 ? 'sm:col-span-2 lg:col-span-2' : 'sm:col-span-2 lg:col-span-1'
+  }
+  if (index === 0) return 'sm:col-span-2 sm:row-span-2 lg:col-span-2 lg:row-span-2'
+  if (index !== total - 1) return ''
+  const classes = []
+  if (total % 2 === 0) classes.push('sm:col-span-2')
+  if (total % 3 === 1) classes.push('lg:col-span-3')
+  else if (total % 3 === 2) classes.push('lg:col-span-2')
+  return classes.join(' ')
+}
+
 export default function MediaSection() {
   const { mediaItems, tweets, loading } = useContent()
   const [activeTab, setActiveTab] = useState('galeria')
@@ -201,14 +218,14 @@ export default function MediaSection() {
           <>
             <div ref={gridRef}>
               {activeTab === 'videos' ? (
-                /* Videos en bento: el primero ocupa dos columnas, el resto una */
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                /* Videos en bento: filas de altura fija y piezas que se ensanchan para llenar todo */
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:auto-rows-[240px] gap-5 sm:gap-6">
                   {pageItems.map((item, idx) => (
                     <MediaItem
                       key={item.id}
                       item={item}
                       aspect={aspectOf(item)}
-                      featured={idx === 0 && pageItems.length > 1}
+                      spanClass={videoSpanClass(idx, pageItems.length)}
                       onOpenImage={openMedia}
                     />
                   ))}

@@ -1,5 +1,6 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { useContent } from '../context/content-store'
+import { teamSocialLinks } from '../lib/socials'
 
 function DiscordIcon(props) {
   return (
@@ -25,14 +26,15 @@ function XIcon(props) {
   )
 }
 
-const SOCIALS = [
-  { key: 'discord', label: 'Discord', urlKey: 'url_discord', Icon: DiscordIcon },
-  { key: 'instagram', label: 'Instagram', urlKey: 'url_instagram', Icon: InstagramIcon },
-  { key: 'x', label: 'X', urlKey: 'url_x', Icon: XIcon },
-]
+const ICONS = {
+  discord: DiscordIcon,
+  instagram: InstagramIcon,
+  x: XIcon,
+}
 
 export default function Footer() {
   const { general } = useContent()
+  const socialLinks = teamSocialLinks(general)
   const [copied, setCopied] = useState(false)
   const timerRef = useRef(null)
 
@@ -115,9 +117,8 @@ export default function Footer() {
             <span>© {new Date().getFullYear()} Afondu SimRacing.</span>
           </div>
           <div className="flex flex-wrap items-center gap-5 sm:gap-6 uppercase tracking-widest">
-            {SOCIALS.map(({ key, label, urlKey, Icon }) => {
-              const url = String(general[urlKey] || '').trim()
-              if (!url) return null
+            {socialLinks.map(({ key, label, url }) => {
+              const Icon = ICONS[key]
               return (
                 <a
                   key={key}

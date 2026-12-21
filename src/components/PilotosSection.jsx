@@ -353,6 +353,9 @@ export default function PilotosSection() {
             <ModalCircuitLines />
           </div>
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Ficha de ${selectedPilot.name}`}
             className="relative z-10 max-w-4xl mx-auto my-6 sm:my-10 bg-carbon border border-white/15 rounded-2xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95)]"
             onClick={(event) => event.stopPropagation()}
           >

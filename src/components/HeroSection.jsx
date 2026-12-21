@@ -4,37 +4,45 @@ import TypewriterText from './TypewriterText'
 import LoadingWheel from './LoadingWheel'
 import { handleSectionLink } from '../lib/scroll'
 
-let youtubeApiPromise = null
+// Vídeo de fondo (MP4 directo, por ejemplo una release de GitHub): arranca silenciado,
+// en bucle y sin controles. Solo muestra controles si el navegador bloquea el autoplay.
+function HeroVideo({ src }) {
+  const videoRef = useRef(null)
+  const [loaded, setLoaded] = useState(false)
+  const [needsControls, setNeedsControls] = useState(false)
 
-function loadYouTubeApi() {
-  if (window.YT?.Player) return Promise.resolve(window.YT)
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    video.muted = true
+    video.play().catch(() => setNeedsControls(true))
+  }, [])
 
-  if (!youtubeApiPromise) {
-    youtubeApiPromise = new Promise((resolve, reject) => {
-      const previous = window.onYouTubeIframeAPIReady
-      window.onYouTubeIframeAPIReady = () => {
-        if (previous) previous()
-        resolve(window.YT)
-      }
-      const script = document.createElement('script')
-      script.src = 'https://www.youtube.com/iframe_api'
-      script.async = true
-      script.onerror = () => reject(new Error('No se pudo cargar la API de YouTube'))
-      document.head.appendChild(script)
-    })
-  }
-
-  return youtubeApiPromise
+  return (
+    <>
+      <video
+        ref={videoRef}
+        className="absolute inset-0 w-full h-full object-cover"
+        src={src}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        controls={needsControls}
+        onCanPlay={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+      />
+      {!loaded && <LoadingWheel size={56} className="absolute inset-0 z-30" />}
+    </>
+  )
 }
 
 export default function HeroSection() {
   const { general, loading } = useContent()
-  const youtubeId = general.hero_youtube_id
+  const videoSrc = String(general.hero_video || '').trim()
   const mediaRef = useRef(null)
   const [inView, setInView] = useState(false)
-  const [apiError, setApiError] = useState(false)
-  const [showCover, setShowCover] = useState(true)
-  const [videoPlaying, setVideoPlaying] = useState(false)
   const [racePlayed, setRacePlayed] = useState(false)
 
   // La entrada del titular solo arranca cuando la página ya está cargada y las fuentes listas.
@@ -57,7 +65,7 @@ export default function HeroSection() {
     }
   }, [])
 
-  // El reproductor solo se crea cuando el hero está a la vista; fuera de pantalla se destruye.
+  // El reproductor solo se monta cuando el hero está a la vista; fuera de pantalla se desmonta.
   useEffect(() => {
     const box = mediaRef.current
     if (!box) return undefined
@@ -69,175 +77,6 @@ export default function HeroSection() {
     return () => observer.disconnect()
   }, [])
 
-  useEffect(() => {
-    const box = mediaRef.current
-    if (!box || !youtubeId || !inView) return
-
-    let cancelled = false
-    let player = null
-    let host = null
-    let resizeTimer = null
-    let coverTimer = null
-    let lastWidth = 0
-    let lastHeight = 0
-
-    const showCoverForAWhile = () => {
-      clearTimeout(coverTimer)
-      setShowCover(true)
-      setVideoPlaying(false)
-    }
-
-    const hideCoverWhenOverlayEnds = () => {
-      clearTimeout(coverTimer)
-      coverTimer = setTimeout(() => {
-        if (!cancelled) setShowCover(false)
-      }, 3500)
-    }
-
-    const destroyPlayer = () => {
-      try {
-        player?.destroy()
-      } catch {
-        // El reproductor aún no estaba creado.
-      }
-      player = null
-      host?.remove()
-      host = null
-    }
-
-    const getSize = () => {
-      const rect = box.getBoundingClientRect()
-      const boxWidth = Math.max(1, Math.round(rect.width))
-      const boxHeight = Math.max(1, Math.round(rect.height))
-      const isCover = window.matchMedia('(min-width: 1024px) and (orientation: landscape)').matches
-
-      let width = boxWidth
-      let height = boxHeight
-      if (isCover) {
-        const ratio = 16 / 9
-        if (boxWidth / boxHeight > ratio) {
-          height = Math.round(boxWidth / ratio)
-        } else {
-          width = Math.round(boxHeight * ratio)
-        }
-      }
-
-      return { width, height }
-    }
-
-    const createPlayer = () => {
-      if (cancelled) return
-      const YT = window.YT
-      if (!YT?.Player) {
-        loadYouTubeApi()
-          .then(createPlayer)
-          .catch(() => {
-            if (!cancelled) setApiError(true)
-          })
-        return
-      }
-      destroyPlayer()
-      showCoverForAWhile()
-      const { width, height } = getSize()
-      host = document.createElement('div')
-      box.appendChild(host)
-      player = new YT.Player(host, {
-        width,
-        height,
-        videoId: youtubeId,
-        playerVars: {
-          autoplay: 1,
-          mute: 1,
-          loop: 1,
-          playlist: youtubeId,
-          controls: 0,
-          modestbranding: 1,
-          rel: 0,
-          playsinline: 1,
-          disablekb: 1,
-          fs: 0,
-          iv_load_policy: 3,
-        },
-        events: {
-          onReady: (event) => {
-            if (cancelled) return
-            const iframe = event.target.getIframe()
-            if (iframe) {
-              // Alineado abajo: si sobra altura, el recorte cae por arriba y no corta la parte inferior del vídeo.
-              Object.assign(iframe.style, {
-                position: 'absolute',
-                left: '50%',
-                bottom: '0',
-                transform: 'translateX(-50%)',
-                border: '0',
-                pointerEvents: 'none',
-              })
-            }
-            event.target.mute()
-            event.target.playVideo()
-          },
-          onStateChange: (event) => {
-            if (!cancelled) setVideoPlaying(event.data === YT.PlayerState.PLAYING)
-            if (event.data === YT.PlayerState.PLAYING) {
-              // YouTube tarda unos segundos en ocultar su capa de título y controles.
-              hideCoverWhenOverlayEnds()
-            } else if (event.data === YT.PlayerState.ENDED) {
-              showCoverForAWhile()
-              event.target.seekTo(0)
-              event.target.playVideo()
-            } else if (event.data === YT.PlayerState.PAUSED) {
-              showCoverForAWhile()
-              event.target.playVideo()
-            } else if (
-              event.data === YT.PlayerState.UNSTARTED ||
-              event.data === YT.PlayerState.CUED
-            ) {
-              showCoverForAWhile()
-            }
-          },
-        },
-      })
-    }
-
-    // YouTube no reescala bien el vídeo interno al cambiar el tamaño del iframe.
-    // Recreamos el reproductor cuando el tamaño se estabiliza.
-    const onResize = () => {
-      const rect = box.getBoundingClientRect()
-      const width = Math.round(rect.width)
-      const height = Math.round(rect.height)
-      if (width === lastWidth && height === lastHeight) return
-      lastWidth = width
-      lastHeight = height
-      clearTimeout(resizeTimer)
-      resizeTimer = setTimeout(createPlayer, 250)
-    }
-
-    const initialRect = box.getBoundingClientRect()
-    lastWidth = Math.round(initialRect.width)
-    lastHeight = Math.round(initialRect.height)
-
-    const observer = new ResizeObserver(onResize)
-    observer.observe(box)
-
-    loadYouTubeApi()
-      .then(() => {
-        if (!cancelled) createPlayer()
-      })
-      .catch(() => {
-        if (!cancelled) setApiError(true)
-      })
-
-    return () => {
-      cancelled = true
-      clearTimeout(resizeTimer)
-      clearTimeout(coverTimer)
-      observer.disconnect()
-      destroyPlayer()
-      setVideoPlaying(false)
-      setShowCover(true)
-    }
-  }, [youtubeId, inView])
-
   return (
     <section
       id="inicio"
@@ -248,45 +87,21 @@ export default function HeroSection() {
         ref={mediaRef}
         className="relative z-0 w-full aspect-video overflow-hidden bg-black lg:landscape:absolute lg:landscape:inset-0 lg:landscape:aspect-auto"
       >
-        {apiError && youtubeId && (
-          <iframe
-            className="absolute inset-0 w-full h-full border-0 pointer-events-none"
-            src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&mute=1&loop=1&playlist=${youtubeId}&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&fs=0&iv_load_policy=3`}
-            title="Vídeo de presentación de Afondu SimRacing"
-            allow="autoplay; encrypted-media"
-            frameBorder="0"
-          />
-        )}
-        {/* Degradados por encima del vídeo y la portada (z-25) para fundir el borde inferior con el fondo */}
+        {videoSrc && inView && <HeroVideo key={videoSrc} src={videoSrc} />}
+        {/* Degradados por encima del vídeo (z-25) para fundir el borde inferior con el fondo */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 z-[25] bg-gradient-to-t from-carbon to-transparent lg:landscape:inset-0 lg:landscape:h-auto lg:landscape:bg-gradient-to-t lg:landscape:from-carbon lg:landscape:via-carbon/60 lg:landscape:to-carbon/10" />
         <div className="pointer-events-none absolute inset-0 z-[25] hidden lg:landscape:block bg-gradient-to-r from-carbon/80 via-transparent to-transparent" />
-        {/* Oculta los controles que YouTube muestra al pausar o al terminar el vídeo */}
-        {!apiError && youtubeId && (
-          <div
-            className={`pointer-events-none absolute inset-0 z-20 bg-black bg-cover bg-center transition-opacity duration-500 ${
-              showCover ? 'opacity-100' : 'opacity-0'
-            }`}
-            style={{
-              backgroundImage: `linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url(https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg), url(https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg)`,
-            }}
-            aria-hidden="true"
-          />
-        )}
-        {/* Rueda de carga sobre la portada mientras el vídeo arranca */}
-        {!apiError && youtubeId && inView && showCover && !videoPlaying && (
-          <LoadingWheel size={56} className="absolute inset-0 z-30" />
-        )}
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto px-6 w-full pt-8 lg:landscape:pt-0">
         <div className="max-w-3xl">
-          <p className="font-mono text-sm sm:text-base md:text-lg font-semibold uppercase tracking-[0.2em] text-brand mb-3 sm:mb-4 min-h-[1.5em] flex items-center">
+          <div className="font-mono text-sm sm:text-base md:text-lg font-semibold uppercase tracking-[0.2em] text-brand mb-3 sm:mb-4 min-h-[1.5em] flex items-center">
             {loading.general ? (
               <LoadingWheel size={18} label="Cargando" />
             ) : (
               <TypewriterText key={general.hero_subtitulo} text={general.hero_subtitulo} />
             )}
-          </p>
+          </div>
 
           <h1 className="font-display italic font-extrabold text-5xl sm:text-7xl lg:text-8xl uppercase tracking-tight leading-[0.9] mb-5 sm:mb-6">
             <span className={`${racePlayed ? 'race-in' : 'race-hold'} block text-brand`}>

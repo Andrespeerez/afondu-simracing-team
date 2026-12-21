@@ -150,9 +150,26 @@ export function instagramPostUrl(rawValue) {
   return value
 }
 
-export function youtubeThumbnail(url) {
+export function driveFileId(value) {
+  const text = String(value || '').trim()
+  if (!text) return ''
+  const match = text.match(
+    /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?(?:export=\w+&)?id=)([A-Za-z0-9_-]+)/,
+  )
+  return match ? match[1] : ''
+}
+
+export function driveViewUrl(value) {
+  const id = driveFileId(value)
+  return id ? `https://drive.google.com/file/d/${id}/view` : ''
+}
+
+// Miniatura para la ficha de Media: vale para YouTube y para Google Drive.
+export function videoThumbnail(url) {
   const match = String(url || '').match(
     /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/,
   )
-  return match ? `https://img.youtube.com/vi/${match[1]}/maxresdefault.jpg` : ''
+  if (match) return `https://img.youtube.com/vi/${match[1]}/maxresdefault.jpg`
+  const id = driveFileId(url)
+  return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1280` : ''
 }

@@ -1,15 +1,16 @@
 import SmartImage from './SmartImage'
 
 /**
- * Ficha del bento. En escritorio, `rowHeight` fija la altura de la imagen de la fila
- * y `aspect` reparte el ancho. En móvil se usa `aspect` como proporción real.
- * Al pulsar una foto se abre la vista ampliada sobre el bento sin mover el resto.
+ * Ficha del bento. En la galería de fotos, `rowHeight` fija la altura de la imagen
+ * y `aspect` reparte el ancho de la fila. En vídeos, `spanClass` coloca cada pieza
+ * en la cuadrícula y la imagen rellena la celda; en móvil se usa `aspect` como
+ * proporción real. Al pulsar una foto se abre la vista ampliada sobre el bento.
  */
 export default function MediaItem({
   item,
   aspect = 1.6,
   rowHeight = null,
-  featured = false,
+  spanClass = '',
   onRatio,
   onOpenImage,
 }) {
@@ -18,10 +19,19 @@ export default function MediaItem({
   const Wrapper = isVideoLink ? 'a' : 'figure'
   const wrapperProps = isVideoLink
     ? { href: item.videoUrl, target: '_blank', rel: 'noopener noreferrer' }
-    : { onClick: () => onOpenImage(item) }
+    : {
+        role: 'button',
+        tabIndex: 0,
+        'aria-label': `Ampliar ${item.title}`,
+        onClick: () => onOpenImage(item),
+        onKeyDown: (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            onOpenImage(item)
+          }
+        },
+      }
 
-  // En el bento de videos, la pieza destacada ocupa dos columnas y dos filas en
-  // escritorio; las pequeñas se apilan a su lado sin dejar huecos.
   const figureStyle = rowHeight
     ? { flexGrow: aspect, flexBasis: 0, minWidth: 0 }
     : undefined
@@ -30,21 +40,13 @@ export default function MediaItem({
     <Wrapper
       {...wrapperProps}
       style={figureStyle}
-      className={`${rowHeight ? '' : 'w-full'} ${
-        featured ? 'sm:col-span-2 lg:col-span-2 lg:row-span-2 flex flex-col' : 'flex flex-col'
-      } group cursor-pointer bg-neutral-900`}
+      className={`${rowHeight ? '' : 'w-full'} ${spanClass} flex flex-col group cursor-pointer bg-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand`}
     >
       <div
         className={`relative overflow-hidden w-full ${
-          featured ? 'aspect-video lg:aspect-auto lg:flex-1 lg:min-h-0' : ''
+          isVideo && !rowHeight ? 'sm:flex-1 sm:min-h-0' : ''
         }`}
-        style={
-          rowHeight
-            ? { height: rowHeight }
-            : featured
-              ? undefined
-              : { aspectRatio: aspect }
-        }
+        style={rowHeight ? { height: rowHeight } : { aspectRatio: aspect }}
       >
         <SmartImage
           src={item.img}
@@ -67,7 +69,7 @@ export default function MediaItem({
           </div>
         )}
       </div>
-      <figcaption className="pt-3 flex items-center justify-between gap-4 text-xs border-b border-white/10 pb-3">
+      <figcaption className="shrink-0 pt-3 flex items-center justify-between gap-4 text-xs border-b border-white/10 pb-3">
         <span className="font-medium text-white group-hover:text-brand transition-colors">
           {item.title}
         </span>
