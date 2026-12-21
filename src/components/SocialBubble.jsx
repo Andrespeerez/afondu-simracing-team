@@ -1,6 +1,7 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { useContent } from '../context/content-store'
+import { teamSocialLinks } from '../lib/socials'
 
 function DiscordIcon(props) {
   return (
@@ -26,21 +27,24 @@ function XIcon(props) {
   )
 }
 
-const SOCIALS = [
-  { key: 'discord', label: 'Discord', field: 'url_discord', Icon: DiscordIcon, hint: 'Únete' },
-  { key: 'instagram', label: 'Instagram', field: 'url_instagram', Icon: InstagramIcon },
-  { key: 'x', label: 'X', field: 'url_x', Icon: XIcon },
-]
+const ICONS = {
+  discord: DiscordIcon,
+  instagram: InstagramIcon,
+  x: XIcon,
+}
 
 export default function SocialBubble() {
   const { general } = useContent()
-  const [open, setOpen] = useState(true)
+  // En móvil empieza cerrado para no tapar el contenido; en escritorio, abierto.
+  const [open, setOpen] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 640px)').matches,
+  )
   const rootRef = useRef(null)
 
-  const links = SOCIALS.map((social) => ({
+  const links = teamSocialLinks(general).map((social) => ({
     ...social,
-    url: String(general[social.field] || '').trim(),
-  })).filter((social) => social.url)
+    Icon: ICONS[social.key],
+  }))
 
   useEffect(() => {
     if (!open) return undefined

@@ -14,7 +14,7 @@ export const SHEETS_CONFIG = {
   general: import.meta.env.VITE_SHEETS_GENERAL || '',
   // Pestaña Palmarés: columnas codigo, nombre, anos
   palmares: import.meta.env.VITE_SHEETS_PALMARES || '',
-  // Pestaña Media: columnas tipo (foto|video), titulo, simulador, imagen, video_url, ancho (grande|normal), url_post (enlace opcional de Instagram), historia (texto opcional para la foto ampliada)
+  // Pestaña Media: columnas tipo (foto|video), titulo, simulador, imagen, video_url, ancho (grande|normal), url_post (enlace opcional de Instagram), historia (texto opcional para la foto ampliada); video_url admite YouTube o Google Drive
   media: import.meta.env.VITE_SHEETS_MEDIA || '',
   // Pestaña Noticias X: columnas url, fecha, categoria, texto
   noticias: import.meta.env.VITE_SHEETS_NOTICIAS || '',

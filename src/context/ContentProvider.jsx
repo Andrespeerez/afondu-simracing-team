@@ -14,7 +14,7 @@ import {
   instagramPostUrl,
   normalizeKey,
   socialUrl,
-  youtubeThumbnail,
+  videoThumbnail,
 } from '../lib/sheets'
 import { ContentContext } from './content-store'
 
@@ -113,7 +113,7 @@ export function ContentProvider({ children }) {
             const type = (getField(row, 'tipo') || 'foto').toLowerCase()
             const videoUrl = getField(row, 'video_url')
             const img =
-              getField(row, 'imagen') || (type === 'video' ? youtubeThumbnail(videoUrl) : '')
+              getField(row, 'imagen') || (type === 'video' ? videoThumbnail(videoUrl) : '')
             return {
               id: String(idx + 1),
               type,

@@ -2,7 +2,8 @@ export const FALLBACK_GENERAL = {
   hero_subtitulo: 'Subidas de Montaña · Rally · Circuitos',
   hero_descripcion:
     'Equipo de competición virtual centrado en el asfalto, la tierra y el crono. Trabajo colectivo en cada tramo desde 2022.',
-  hero_youtube_id: 'HOmF9rxv_40',
+  hero_video:
+    'https://github.com/Andrespeerez/afondusimracing_video/releases/download/v1.0/1221.mp4',
   quienes_somos:
     'Afondu SimRacing lo formamos un grupo de amigos que comparte una misma forma de entender la competición: con seriedad, respeto por el crono y una clara especialización en el Rally y las Subidas en Cuesta. No entendemos esto como algo individual, sino como un esfuerzo colectivo donde compartir información, reglajes y trazadas es lo que nos hace avanzar.',
   actividad_titulo: 'Assetto Corsa',
@@ -14,7 +15,7 @@ export const FALLBACK_GENERAL = {
     'El equipo entra en una nueva fase de expansión con el objetivo de dar el salto oficial a iRacing, trasladando nuestra metodología de puesta a punto a pruebas de resistencia y circuitos.',
   email_contacto: 'contacto@afondusimracing.com',
   url_discord: 'https://discord.com',
-  url_instagram: 'https://instagram.com/afondusimracing',
+  url_instagram: 'https://instagram.com/afondu_simracing',
   url_x: 'https://x.com/afondusimracing',
 }
 
@@ -130,10 +131,10 @@ export const FALLBACK_MEDIA = [
     title: 'Onboard Oficial — Subida de Montaña',
     sim: 'Assetto Corsa',
     wide: true,
-    img: 'https://img.youtube.com/vi/HOmF9rxv_40/maxresdefault.jpg',
+    img: 'https://drive.google.com/thumbnail?id=1TJK4_w2TQErhYo2lKbquzGuTbsEVys9c&sz=w1280',
     width: 1280,
     height: 720,
-    videoUrl: 'https://www.youtube.com/watch?v=HOmF9rxv_40',
+    videoUrl: 'https://drive.google.com/file/d/1TJK4_w2TQErhYo2lKbquzGuTbsEVys9c/view',
   },
 ]
 
