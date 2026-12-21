@@ -60,6 +60,15 @@ export function getField(row, wanted) {
   return found ? row[found] : ''
 }
 
+// Devuelve el primer campo con valor de entre varios nombres posibles de columna.
+export function getFirstField(row, names) {
+  for (const name of names) {
+    const value = getField(row, name)
+    if (value) return value
+  }
+  return ''
+}
+
 export async function fetchSheetRecords(url) {
   if (!url) return null
   const separator = url.includes('?') ? '&' : '?'
@@ -119,6 +128,35 @@ export function dateSortKey(rawValue) {
   }
   if (month === undefined || !day || !year) return -Infinity
   return Date.UTC(year, month, day)
+}
+
+// Calcula la edad a partir de la fecha de nacimiento (AAAA-MM-DD o DD/MM/AAAA).
+export function ageFromBirthDate(rawValue) {
+  const value = String(rawValue || '').trim()
+  if (!value) return null
+  let day
+  let month
+  let year
+  let match = value.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/)
+  if (match) {
+    year = Number(match[1])
+    month = Number(match[2]) - 1
+    day = Number(match[3])
+  } else if ((match = value.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/))) {
+    day = Number(match[1])
+    month = Number(match[2]) - 1
+    year = Number(match[3])
+  } else {
+    return null
+  }
+  const birth = new Date(year, month, day)
+  if (birth.getFullYear() !== year || birth.getMonth() !== month || birth.getDate() !== day) {
+    return null
+  }
+  const now = new Date()
+  let age = now.getFullYear() - year
+  if (now.getMonth() < month || (now.getMonth() === month && now.getDate() < day)) age -= 1
+  return age >= 0 && age < 130 ? age : null
 }
 
 export function socialUrl(platform, rawValue) {

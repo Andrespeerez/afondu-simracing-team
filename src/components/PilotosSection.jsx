@@ -1,5 +1,7 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import DOMPurify from 'dompurify'
+import { Calendar, Flag, MapPin, Trophy } from 'lucide-react'
+import { communityFlagUrl } from '../lib/communities'
 import { useContent } from '../context/content-store'
 import SectionHeading from './SectionHeading'
 import LoadingWheel from './LoadingWheel'
@@ -55,6 +57,46 @@ function TwitchIcon(props) {
   )
 }
 
+const PILOT_FIELDS = [
+  { key: 'birthDate', Icon: Calendar, label: 'Fecha nacimiento' },
+  { key: 'community', Icon: MapPin, label: 'Comunidad autónoma' },
+  { key: 'startYear', Icon: Trophy, label: 'Año inicio competición' },
+  { key: 'modality', Icon: Flag, label: 'Modalidad preferida' },
+]
+
+// Marco de foto y paneles con esquinas recortadas, como en la ficha impresa.
+const FRAME_CLIP = 'polygon(24px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 24px)'
+const PANEL_CLIP = 'polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%)'
+
+function FichaHeading({ children }) {
+  return (
+    <div className="flex items-stretch">
+      <span className="mr-2 flex items-center gap-[3px]" aria-hidden="true">
+        <span className="block h-7 w-2 -skew-x-[22deg] bg-brand sm:h-8" />
+        <span className="block h-7 w-2 -skew-x-[22deg] bg-brand sm:h-8" />
+      </span>
+      <span
+        className="flex flex-1 items-center border-b-2 border-brand bg-neutral-900/95 py-1 pl-3 pr-8 sm:pr-12"
+        style={{ clipPath: 'polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%)' }}
+      >
+        <span className="font-display italic font-bold uppercase tracking-wide text-white text-2xl sm:text-3xl leading-none">
+          {children}
+        </span>
+      </span>
+    </div>
+  )
+}
+
+function FichaPanel({ children }) {
+  return (
+    <div className="mt-3 bg-white/45 p-px" style={{ clipPath: PANEL_CLIP }}>
+      <div className="bg-[#1a1a1a] p-4 sm:p-6" style={{ clipPath: PANEL_CLIP }}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
 const PLATFORMS = [
   ['instagram', 'Instagram', InstagramIcon],
   ['x', 'X', XIcon],
@@ -96,6 +138,7 @@ export default function PilotosSection() {
   const [selectedPilot, setSelectedPilot] = useState(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const [hovered, setHovered] = useState(false)
+  const [hoveredCard, setHoveredCard] = useState(null)
   const [direction, setDirection] = useState(1)
   const dragRef = useRef({ startX: 0, dragging: false, moved: false })
 
@@ -153,6 +196,7 @@ export default function PilotosSection() {
 
   const handlePointerDown = (event) => {
     dragRef.current = { startX: event.clientX, dragging: true, moved: false }
+    setHoveredCard(null)
   }
 
   const handlePointerMove = (event) => {
@@ -173,7 +217,10 @@ export default function PilotosSection() {
 
   const handlePointerCancel = () => {
     dragRef.current.dragging = false
+    setHoveredCard(null)
   }
+
+  const safeCareer = selectedPilot?.career ? DOMPurify.sanitize(selectedPilot.career) : ''
 
   const handleCardClick = (index) => {
     if (dragRef.current.moved) {
@@ -186,8 +233,6 @@ export default function PilotosSection() {
       goTo(index)
     }
   }
-
-  const safeBio = selectedPilot?.bio ? DOMPurify.sanitize(selectedPilot.bio) : ''
 
   return (
     <section id="pilotos" className="relative py-16 sm:py-24 bg-carbon border-b border-white/10 overflow-hidden">
@@ -248,7 +293,10 @@ export default function PilotosSection() {
               onPointerCancel={handlePointerCancel}
               onPointerLeave={handlePointerCancel}
               onMouseEnter={() => setHovered(true)}
-              onMouseLeave={() => setHovered(false)}
+              onMouseLeave={() => {
+                setHovered(false)
+                setHoveredCard(null)
+              }}
               className="relative h-[370px] sm:h-[380px] md:h-[450px] overflow-hidden select-none cursor-grab active:cursor-grabbing outline-none focus-visible:ring-1 focus-visible:ring-brand/60"
               style={{ touchAction: 'pan-y' }}
             >
@@ -260,29 +308,37 @@ export default function PilotosSection() {
                 const abs = Math.abs(offset)
                 const isActive = offset === 0
                 const visible = abs <= 3
-                const scale = Math.max(0.68, 1 - abs * 0.12)
+                const isHovered = hoveredCard === index && !isActive && visible
+                const scale = Math.max(0.68, 1 - abs * 0.12) * (isHovered ? 1.06 : 1)
+                const lift = isHovered ? -8 : 0
 
                 return (
                   <button
                     type="button"
                     key={pilot.slug}
                     onClick={() => handleCardClick(index)}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === 'mouse') setHoveredCard(index)
+                    }}
+                    onPointerLeave={() =>
+                      setHoveredCard((prev) => (prev === index ? null : prev))
+                    }
                     aria-label={isActive ? `Ver perfil de ${pilot.name}` : `Ver a ${pilot.name}`}
                     aria-current={isActive ? 'true' : undefined}
                     tabIndex={visible ? 0 : -1}
                     style={{
-                      zIndex: 20 - abs,
+                      zIndex: isHovered ? 25 : 20 - abs,
                       opacity: visible ? (abs === 3 ? 0.35 : 1) : 0,
                       pointerEvents: visible ? 'auto' : 'none',
-                      transform: `translateX(calc(-50% + ${offset * 106}%)) translateY(${abs * 16}px) rotate(${offset * 3.5}deg) scale(${scale})`,
+                      transform: `translateX(calc(-50% + ${offset * 106}%)) translateY(${abs * 16 + lift}px) rotate(${offset * 3.5}deg) scale(${scale})`,
                       transition:
                         'transform 550ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms ease',
                     }}
                     className="absolute left-1/2 top-6 sm:top-8 w-[60vw] max-w-[250px] sm:w-[220px] sm:max-w-none md:w-[290px] text-left rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
                     <div
-                      className={`relative aspect-[4/5] overflow-hidden rounded-2xl bg-neutral-900 border transition-colors duration-300 ${
-                        isActive
+                      className={`relative aspect-[4/5] overflow-hidden rounded-2xl bg-neutral-900 border transition-[border-color,box-shadow] duration-300 ${
+                        isActive || isHovered
                           ? 'border-brand shadow-[0_25px_70px_-25px_rgba(220,38,38,0.65)]'
                           : 'border-white/10 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)]'
                       }`}
@@ -293,8 +349,8 @@ export default function PilotosSection() {
                           alt={pilot.name}
                           wheelSize={44}
                           draggable="false"
-                          className={`w-full h-full object-cover ${
-                            isActive ? '' : 'grayscale-[35%]'
+                          className={`w-full h-full object-cover transition-[filter] duration-300 ${
+                            isActive || isHovered ? '' : 'grayscale-[35%]'
                           }`}
                         />
                       ) : (
@@ -356,9 +412,19 @@ export default function PilotosSection() {
             role="dialog"
             aria-modal="true"
             aria-label={`Ficha de ${selectedPilot.name}`}
-            className="relative z-10 max-w-4xl mx-auto my-6 sm:my-10 bg-carbon border border-white/15 rounded-2xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95)]"
+            className="relative z-10 max-w-4xl mx-auto my-6 sm:my-10 bg-carbon border-2 border-white/15 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95)] overflow-hidden"
             onClick={(event) => event.stopPropagation()}
           >
+            {/* Adornos rojos diagonales en las esquinas */}
+            <div
+              className="pointer-events-none absolute -top-20 -left-20 h-44 w-44 rotate-45 bg-brand/10"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute -bottom-24 -right-24 h-52 w-52 rotate-45 bg-brand/10"
+              aria-hidden="true"
+            />
+
             {/* Cerrar flotando en la esquina superior derecha */}
             <button
               type="button"
@@ -368,69 +434,108 @@ export default function PilotosSection() {
             >
               <span className="text-lg leading-none" aria-hidden="true">✕</span>
             </button>
-            {/* Cabecera: foto y detalles del piloto */}
-            <div className="grid md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)] gap-8 lg:gap-10 items-start p-6 sm:p-8 lg:p-10">
-              <div className="relative w-full max-w-[220px] sm:max-w-[240px] md:max-w-none mx-auto md:mx-0 aspect-[4/5] max-h-[340px] overflow-hidden rounded-xl border border-white/10 bg-neutral-900">
-                {selectedPilot.photo ? (
-                  <SmartImage
-                    src={selectedPilot.photo}
-                    alt={selectedPilot.name}
-                    wheelSize={64}
-                    loading="eager"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full min-h-[200px] flex items-center justify-center font-display text-6xl text-neutral-700">
-                    {selectedPilot.name.slice(0, 1)}
+
+            <div className="relative px-5 sm:px-8 lg:px-10 pt-8 pb-6 sm:pt-10 sm:pb-8">
+              <div className="grid gap-6 sm:gap-8 md:grid-cols-[220px_minmax(0,1fr)] lg:grid-cols-[250px_minmax(0,1fr)] items-start">
+                {/* Foto con marco rojo y esquinas recortadas; redes debajo */}
+                <div className="mx-auto w-full max-w-[220px] sm:max-w-[240px] md:max-w-none">
+                  <div className="bg-brand p-[3px]" style={{ clipPath: FRAME_CLIP }}>
+                    <div
+                      className="aspect-[4/5] overflow-hidden bg-neutral-900"
+                      style={{ clipPath: FRAME_CLIP }}
+                    >
+                      {selectedPilot.photo ? (
+                        <SmartImage
+                          src={selectedPilot.photo}
+                          alt={selectedPilot.name}
+                          wheelSize={64}
+                          loading="eager"
+                          className="w-full h-full object-cover grayscale-[20%]"
+                        />
+                      ) : (
+                        <div className="w-full h-full min-h-[220px] flex items-center justify-center font-display text-6xl text-neutral-700">
+                          {selectedPilot.name.slice(0, 1)}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                )}
-              </div>
-              <div className="flex flex-col self-stretch pr-10 sm:pr-12">
-                <p className="font-mono text-xs uppercase tracking-widest text-red-400 mb-3">
-                  Piloto Afondu
-                </p>
-                <h3 className="font-display italic font-extrabold text-5xl sm:text-6xl uppercase leading-[0.95] mb-4">
-                  {selectedPilot.name}
-                </h3>
-                {selectedPilot.age && (
-                  <p className="font-mono text-xs text-neutral-200 uppercase tracking-wider leading-relaxed">
-                    {selectedPilot.age} AÑOS
-                  </p>
-                )}
-                {/* Redes: abajo a la derecha de la sección de datos, bajo el nombre */}
-                {selectedPilot.socials?.length > 0 && (
-                  <div className="mt-6 md:mt-auto md:pt-8 flex justify-end">
-                    <PilotSocialLinks pilot={selectedPilot} />
+                  {selectedPilot.socials?.length > 0 && (
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-4 sm:gap-5">
+                      <PilotSocialLinks pilot={selectedPilot} />
+                    </div>
+                  )}
+                </div>
+
+                {/* Datos del piloto */}
+                <div className="min-w-0">
+                  <div className="mb-5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand mb-1">
+                      Piloto Afondu
+                    </p>
+                    <h3 className="font-display italic font-extrabold uppercase text-4xl sm:text-5xl leading-[0.9]">
+                      {selectedPilot.name}
+                    </h3>
+                    {selectedPilot.age && (
+                      <p className="mt-2 font-mono text-xs uppercase tracking-wider text-neutral-300">
+                        {selectedPilot.age} años
+                      </p>
+                    )}
                   </div>
-                )}
+
+                  <FichaHeading>Información piloto</FichaHeading>
+
+                  <div className="mt-4 space-y-3 sm:space-y-4">
+                    {PILOT_FIELDS.map(({ key, Icon, label }) => {
+                      const value = selectedPilot[key]
+                      const flag = key === 'community' ? communityFlagUrl(value) : ''
+                      return (
+                        <div
+                          key={key}
+                          className="grid grid-cols-[26px_minmax(0,1fr)] sm:grid-cols-[30px_minmax(0,1fr)] gap-3 items-start"
+                        >
+                          {createElement(Icon, {
+                            className: 'mt-0.5 w-6 h-6 sm:w-7 sm:h-7 text-brand',
+                            strokeWidth: 2.2,
+                            'aria-hidden': 'true',
+                          })}
+                          <div className="min-w-0">
+                            <p className="font-display italic font-bold uppercase tracking-wide text-xs sm:text-sm text-white leading-none mb-1.5">
+                              {label}
+                            </p>
+                            <p className="min-h-[36px] flex items-center gap-2.5 rounded-md border border-white/45 bg-white/[0.04] px-3 py-1.5 text-sm text-neutral-100">
+                              {flag && (
+                                <img
+                                  src={flag}
+                                  alt=""
+                                  className="h-4 w-6 shrink-0 rounded-[2px] object-cover ring-1 ring-white/25"
+                                />
+                              )}
+                              <span className="min-w-0">{value || '—'}</span>
+                            </p>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
               </div>
-            </div>
-            {/* Trayectoria: sección propia, solo si el piloto tiene texto */}
-            {selectedPilot.career && (
-              <div className="border-t border-white/15 px-6 sm:px-8 lg:px-10 py-6 sm:py-8">
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-300 mb-4">
-                  Trayectoria
-                </p>
-                <p className="text-sm sm:text-base text-neutral-100 leading-relaxed whitespace-pre-line">
-                  {selectedPilot.career}
-                </p>
+
+              {/* Trayectoria: un solo bloque */}
+              <div className="mt-8 sm:mt-10">
+                <FichaPanel>
+                  <FichaHeading>Trayectoria</FichaHeading>
+                  {selectedPilot.career ? (
+                    <div
+                      className="pilot-bio mt-4 max-w-none"
+                      dangerouslySetInnerHTML={{ __html: safeCareer }}
+                    />
+                  ) : (
+                    <p className="mt-4 text-sm italic text-neutral-500">
+                      Cuéntanos tu trayectoria en el simracing, tus inicios, logros y objetivos…
+                    </p>
+                  )}
+                </FichaPanel>
               </div>
-            )}
-            {/* Descripción: ocupa todo el ancho y la altura que necesite */}
-            <div className="border-t border-white/15 px-6 sm:px-8 lg:px-10 py-6 sm:py-8">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-300 mb-4">
-                Sobre el piloto
-              </p>
-              {selectedPilot.bio ? (
-                <div
-                  className="pilot-bio max-w-none"
-                  dangerouslySetInnerHTML={{ __html: safeBio }}
-                />
-              ) : (
-                <p className="text-sm text-neutral-300">
-                  Este piloto todavía no tiene biografía publicada.
-                </p>
-              )}
             </div>
           </div>
         </div>

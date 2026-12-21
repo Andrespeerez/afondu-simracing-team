@@ -15,7 +15,7 @@ La web lee los contenidos de un Google Sheets publicado como CSV. Cada pestaña 
 
 | Variable | Pestaña | Columnas |
 | --- | --- | --- |
-| `VITE_SHEETS_PILOTOS` | Pilotos | `Slug`, `Nombre`, `Foto`, `Edad`, `Bibliografia HTML`, `Trayectoria`, `Instagram`, `X`, `YouTube`, `TikTok`, `Facebook`, `Twitch` |
+| `VITE_SHEETS_PILOTOS` | Pilotos | `Slug`, `Nombre`, `Foto`, `Fecha Nacimiento`, `Año Inicio Competicion`, `Comunidad Autónoma`, `Modalidad Preferida`, `Trayectoria` (HTML), `Instagram`, `X`, `TikTok`, `Facebook`, `Twitch`, `Youtube`. La edad se calcula con `Fecha Nacimiento` (DD/MM/AAAA o AAAA-MM-DD). El orden de las columnas no importa: se leen por su nombre. |
 | `VITE_SHEETS_GENERAL` | General | `clave`, `valor` (`hero_subtitulo`, `hero_descripcion`, `hero_video`, `quienes_somos`, `actividad_titulo`, `actividad_actual`, `proyecto_titulo`, `proyecto_etiqueta`, `proyecto_texto`, `email_contacto`, `url_discord`, `url_instagram`, `url_x`) |
 | `VITE_SHEETS_PALMARES` | Palmarés | `codigo`, `nombre`, `anos` |
 | `VITE_SHEETS_MEDIA` | Media | `tipo` (`foto`/`video`), `titulo`, `simulador`, `imagen`, `video_url`, `ancho` (`grande`/`normal`, ya no se usa), `url_post` (enlace opcional de Instagram), `historia` (texto opcional que acompaña a la foto ampliada), `ancho_px`, `alto_px` (dimensiones reales en píxeles, para colocar la imagen sin saltos) |

@@ -8,9 +8,11 @@ import {
   FALLBACK_TWEETS,
 } from '../data/fallbacks'
 import {
+  ageFromBirthDate,
   dateSortKey,
   fetchSheetRecords,
   getField,
+  getFirstField,
   instagramPostUrl,
   normalizeKey,
   socialUrl,
@@ -178,26 +180,44 @@ export function ContentProvider({ children }) {
       .then((rows) => {
         if (cancelled || !rows) return
         const records = rows
-          .map((row) => ({
-            ...row,
-            slug: getField(row, 'Slug'),
-            name: getField(row, 'Nombre'),
-            photo: getField(row, 'Foto'),
-            age: getField(row, 'Edad'),
-            bio: getField(row, 'Bibliografia HTML'),
-            career: getField(row, 'Trayectoria'),
-            // Solo se guardan las redes con valor: las vacías no se muestran en la ficha.
-            socials: [
-              ['instagram', 'Instagram'],
-              ['x', 'X'],
-              ['youtube', 'YouTube'],
-              ['tiktok', 'TikTok'],
-              ['facebook', 'Facebook'],
-              ['twitch', 'Twitch'],
-            ]
-              .map(([key, label]) => ({ key, url: socialUrl(key, getField(row, label)) }))
-              .filter((item) => item.url),
-          }))
+          .map((row) => {
+            const birthDate = getFirstField(row, [
+              'Fecha Nacimiento',
+              'Fecha de Nacimiento',
+              'Fecha nacimiento',
+            ])
+            const age = ageFromBirthDate(birthDate)
+            return {
+              ...row,
+              slug: getField(row, 'Slug'),
+              name: getField(row, 'Nombre'),
+              photo: getField(row, 'Foto'),
+              // La edad se calcula con la fecha de nacimiento; no hay columna Edad.
+              age: age === null ? '' : String(age),
+              bio: getField(row, 'Bibliografia HTML'),
+              career: getField(row, 'Trayectoria'),
+              birthDate,
+              community: getFirstField(row, ['Comunidad Autónoma', 'Comunidad Autonoma', 'Comunidad']),
+              startYear: getFirstField(row, [
+                'Año Inicio Competición',
+                'Ano Inicio Competicion',
+                'Año inicio competición',
+                'Inicio competición',
+              ]),
+              modality: getFirstField(row, ['Modalidad Preferida', 'Modalidad preferida', 'Modalidad']),
+              // Solo se guardan las redes con valor: las vacías no se muestran en la ficha.
+              socials: [
+                ['instagram', 'Instagram'],
+                ['x', 'X'],
+                ['youtube', 'YouTube'],
+                ['tiktok', 'TikTok'],
+                ['facebook', 'Facebook'],
+                ['twitch', 'Twitch'],
+              ]
+                .map(([key, label]) => ({ key, url: socialUrl(key, getField(row, label)) }))
+                .filter((item) => item.url),
+            }
+          })
           .filter((pilot) => pilot.name && pilot.slug)
         // Orden aleatorio en cada carga para no favorecer siempre a los mismos pilotos.
         for (let i = records.length - 1; i > 0; i--) {

@@ -8,7 +8,7 @@ const DEFAULT_PILOTOS_URL =
   'https://docs.google.com/spreadsheets/d/e/2PACX-1vTItYkylXvGBSS6GvOVLZtDIdKShPMD4Mchl0_5MPerrGhD8InsHUUxEqlCItnLI6nVDDgmRdp1u2pc/pub?gid=1986881540&single=true&output=csv'
 
 export const SHEETS_CONFIG = {
-  // Pestaña Pilotos: slug, nombre, foto, edad, bibliografia html, trayectoria, instagram, x...
+  // Pestaña Pilotos: slug, nombre, foto, fecha nacimiento (la edad se calcula), comunidad autónoma, año inicio competición, modalidad preferida, trayectoria (html), instagram, x...
   pilotos: import.meta.env.VITE_SHEETS_PILOTOS || DEFAULT_PILOTOS_URL,
   // Pestaña General: columnas clave, valor
   general: import.meta.env.VITE_SHEETS_GENERAL || '',
