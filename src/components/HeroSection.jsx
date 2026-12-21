@@ -129,11 +129,11 @@ export default function HeroSection() {
               Contacto
             </a>
             <a
-              href="#media"
-              onClick={(event) => handleSectionLink(event, '#media')}
+              href="#pilotos"
+              onClick={(event) => handleSectionLink(event, '#pilotos')}
               className="bg-transparent hover:bg-white/5 text-white border border-white/25 hover:border-brand font-semibold text-xs uppercase tracking-[0.18em] px-6 sm:px-7 py-3.5 sm:py-4 transition-colors"
             >
-              Galería y Onboards
+              Pilotos
             </a>
           </div>
         </div>
