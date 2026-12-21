@@ -1,6 +1,5 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import DOMPurify from 'dompurify'
-import { Calendar, Flag, MapPin, Trophy } from 'lucide-react'
 import { communityFlagUrl } from '../lib/communities'
 import { useContent } from '../context/content-store'
 import SectionHeading from './SectionHeading'
@@ -58,10 +57,10 @@ function TwitchIcon(props) {
 }
 
 const PILOT_FIELDS = [
-  { key: 'birthDate', Icon: Calendar, label: 'Fecha nacimiento' },
-  { key: 'community', Icon: MapPin, label: 'Comunidad autónoma' },
-  { key: 'startYear', Icon: Trophy, label: 'Año inicio competición' },
-  { key: 'modality', Icon: Flag, label: 'Modalidad preferida' },
+  { key: 'birthDate', label: 'Fecha nacimiento' },
+  { key: 'community', label: 'Comunidad autónoma' },
+  { key: 'startYear', label: 'Año inicio competición' },
+  { key: 'modality', label: 'Modalidad preferida' },
 ]
 
 // Marco de foto y paneles con esquinas recortadas, como en la ficha impresa.
@@ -485,34 +484,24 @@ export default function PilotosSection() {
                   <FichaHeading>Información piloto</FichaHeading>
 
                   <div className="mt-4 space-y-3 sm:space-y-4">
-                    {PILOT_FIELDS.map(({ key, Icon, label }) => {
+                    {PILOT_FIELDS.map(({ key, label }) => {
                       const value = selectedPilot[key]
                       const flag = key === 'community' ? communityFlagUrl(value) : ''
                       return (
-                        <div
-                          key={key}
-                          className="grid grid-cols-[26px_minmax(0,1fr)] sm:grid-cols-[30px_minmax(0,1fr)] gap-3 items-start"
-                        >
-                          {createElement(Icon, {
-                            className: 'mt-0.5 w-6 h-6 sm:w-7 sm:h-7 text-brand',
-                            strokeWidth: 2.2,
-                            'aria-hidden': 'true',
-                          })}
-                          <div className="min-w-0">
-                            <p className="font-display italic font-bold uppercase tracking-wide text-xs sm:text-sm text-white leading-none mb-1.5">
-                              {label}
-                            </p>
-                            <p className="min-h-[36px] flex items-center gap-2.5 rounded-md border border-white/45 bg-white/[0.04] px-3 py-1.5 text-sm text-neutral-100">
-                              {flag && (
-                                <img
-                                  src={flag}
-                                  alt=""
-                                  className="h-4 w-6 shrink-0 rounded-[2px] object-cover ring-1 ring-white/25"
-                                />
-                              )}
-                              <span className="min-w-0">{value || '—'}</span>
-                            </p>
-                          </div>
+                        <div key={key} className="min-w-0">
+                          <p className="font-display italic font-bold uppercase tracking-wide text-xs sm:text-sm text-white leading-none mb-1.5">
+                            {label}
+                          </p>
+                          <p className="min-h-[36px] flex items-center gap-2.5 rounded-md border border-white/45 bg-white/[0.04] px-3 py-1.5 text-sm text-neutral-100">
+                            {flag && (
+                              <img
+                                src={flag}
+                                alt=""
+                                className="h-4 w-6 shrink-0 rounded-[2px] object-cover ring-1 ring-white/25"
+                              />
+                            )}
+                            <span className="min-w-0">{value || '—'}</span>
+                          </p>
                         </div>
                       )
                     })}
